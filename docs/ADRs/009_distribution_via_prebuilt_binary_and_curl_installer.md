@@ -326,19 +326,22 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 
 ## Work packages
 
-| # | Work package | Issue | Notes |
-|---|---|---|---|
-| 0 | Make the best pipeline the default, drop `htr_pipeline` | #125 | First: PoC 1b needs the new pipeline |
-| 1a | PoC: plugin renders the PDF via `app.export`, same result as `xournalpp -p` | new | Decides the [Xournal++ dependency](#xournal-dependency) design |
-| 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time, is `torch` pulled in? | #67 | Answers open questions 1 and 2; the old PoC used `htr_pipeline` |
-| 1c | PoC: Flatpak Xournal++ calling a binary outside its sandbox | new | Lowest priority; failure means "native install required" or a Flatpak-specific path |
-| 2 | Write PoC results into this ADR and mark it Accepted | #180 | Gate for 3 onwards; also closes #66 (modes are decided here) |
-| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | new | |
-| 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | new | `ci-cd`, `installation` |
-| 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | #68, #69 | Merge into one script |
-| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | new | |
-| 7 | Docs: install, update, uninstall commands in `installation_user.md` | #147 | Last for Linux |
-| 8 | Windows build + `install.ps1` | new | After Linux is stable |
+| # | Work package | Notes |
+|---|---|---|
+| 0 | Make the best pipeline the default, drop `htr_pipeline` | First: PoC 1b needs the new pipeline |
+| 1a | PoC: plugin renders the PDF via `app.export`, same result as `xournalpp -p` | Decides the [Xournal++ dependency](#xournal-dependency) design |
+| 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time, is `torch` pulled in? | Answers open questions 1 and 2; the old PoC used `htr_pipeline` |
+| 1c | PoC: Flatpak Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
+| 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
+| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | |
+| 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
+| 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | |
+| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
+| 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
+| 8 | Windows build + `install.ps1` | After Linux is stable |
+
+Each row becomes one GitHub issue in the Installation milestone. Existing
+issues in the milestone predate this ADR and are closed or rewritten to match.
 
 The PoCs (1a–1c) come before the CI and installer work because each could
 change the design; each takes hours, not days. The CalVer and `nightly`
