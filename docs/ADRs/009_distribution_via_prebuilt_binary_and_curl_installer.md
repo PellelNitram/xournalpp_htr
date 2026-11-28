@@ -216,7 +216,23 @@ Each check runs on every OS of the matrix:
 | Smoke test (fixture above) | Binary does not start, missing libs or models, broken CLI | Every build |
 | Install test: run `install.sh` / `install.ps1` against the built zip in the clean runner, check plugin files, `config.lua` and binary path, then `--uninstall` | Broken installer, wrong paths | Every build |
 | `luac -p` on the plugin | Lua syntax errors | Every build |
-| Quality gate: run the default pipeline through the binary on `xournalpp_htr_benchmark`; fail if recall × (1 − CER) drops more than a set margin below the last release | Silent accuracy regressions | Release workflow (and `nightly`) |
+| Quality gate: see below | Silent accuracy regressions | Release workflow (and `nightly`) |
+
+**Quality gate.** The benchmark dataset `xournalpp_htr_benchmark` will grow,
+and a lower score on a larger dataset is not a regression. The gate therefore
+never compares against a stored score, but against the previous release on
+the same data:
+
+1. Download the previous release's binary via its fixed URL.
+2. Run it and the candidate on the current benchmark revision.
+3. Fail if the candidate's recall × (1 − CER) is more than a set margin below
+   the previous release's.
+
+Dataset shift affects both binaries equally. Cost: two benchmark runs. If
+that is too slow or the old binary stops running on the CI image, fall back
+to pinning the benchmark revision in the repo together with its baseline
+score, and bump both deliberately when the dataset grows. Optionally, a
+non-blocking warning flags scores below a loose absolute floor (e.g. 50%).
 
 What stays untested automatically is the plugin running inside a real
 Xournal++ (menu, `app.export`, file dialog). That code changes rarely; test it
