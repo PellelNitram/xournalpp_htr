@@ -328,19 +328,22 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 
 | # | Work package | Issue | Notes |
 |---|---|---|---|
-| 0 | Make the best pipeline the default, drop `htr_pipeline` | #125 | First: shrinks the binary |
-| 1 | Decide modes, slim user dependency set, model bundling | #66 | Gates the rest |
-| 2 | PyInstaller spike: clean VM test, one-dir, startup time, size | #67 | Extends the existing PoC |
-| 3 | CI workflow: Linux build + smoke test + artifact, logic in `make` targets runnable locally | new | `ci-cd`, `installation` |
-| 4 | `install.sh` + plugin config generation + uninstall | #68, #69 | Merge into one script |
-| 5 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums | new | |
-| 6 | Docs: curl line in `installation_user.md` | #147 | Last |
-| 7 | Windows build + `install.ps1` | new | After Linux is stable |
+| 0 | Make the best pipeline the default, drop `htr_pipeline` | #125 | First: PoC 1b needs the new pipeline |
+| 1a | PoC: plugin renders the PDF via `app.export`, same result as `xournalpp -p` | new | Decides the [Xournal++ dependency](#xournal-dependency) design |
+| 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time, is `torch` pulled in? | #67 | Answers open questions 1 and 2; the old PoC used `htr_pipeline` |
+| 1c | PoC: Flatpak Xournal++ calling a binary outside its sandbox | new | Lowest priority; failure means "native install required" or a Flatpak-specific path |
+| 2 | Write PoC results into this ADR and mark it Accepted | #180 | Gate for 3 onwards; also closes #66 (modes are decided here) |
+| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | new | |
+| 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | new | `ci-cd`, `installation` |
+| 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | #68, #69 | Merge into one script |
+| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | new | |
+| 7 | Docs: install, update, uninstall commands in `installation_user.md` | #147 | Last for Linux |
+| 8 | Windows build + `install.ps1` | new | After Linux is stable |
 
-Possible POCs before committing: (a) binary on a clean Docker/VM image,
-(b) Xournal++ plugin calling the binary from Flatpak (sandbox may block
-`os.execute` access to `~/.local/share`), (c) plugin exporting the PDF via
-`app.export` (see [Xournal++ dependency](#xournal-dependency)).
+The PoCs (1a–1c) come before the CI and installer work because each could
+change the design; each takes hours, not days. The CalVer and `nightly`
+workflows need no PoC: they are standard GitHub Actions with nothing
+uncertain to test first.
 
 ## Consequences
 
