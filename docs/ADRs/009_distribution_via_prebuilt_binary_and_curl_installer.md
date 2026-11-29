@@ -64,6 +64,14 @@ xournalpp-htr-<os>-<arch>.zip
 └── SHA256SUMS               # published next to the zip, checked by install.sh
 ```
 
+PyInstaller bundles code, interpreter and libraries in one of two forms.
+*One-dir* (`--onedir`, default) produces a folder with the executable and an
+`_internal/` subfolder of libraries; it starts fast because everything is
+already on disk. *One-file* (`--onefile`) packs everything into a single
+executable that extracts itself to a temporary folder on every launch, which
+is slower and more often flagged by Windows antivirus. Since the release is a
+zip installed by a script anyway, the folder costs nothing, so we use one-dir.
+
 ### What `install.sh` does
 
 1. Detect OS and architecture; pick the matching zip.
