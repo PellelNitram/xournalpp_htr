@@ -341,7 +341,18 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 8 | Windows build + `install.ps1` | After Linux is stable |
 
 Each row becomes one GitHub issue in the Installation milestone. Existing
-issues in the milestone predate this ADR and are closed or rewritten to match.
+issues in the milestone predate this ADR; where one still fits it is reused,
+otherwise it is closed:
+
+| Issue | Verdict | Reason |
+|---|---|---|
+| #66 Define installation modes and code splitting | Close (with this ADR) | Modes decided in [Decision](#decision) item 5 |
+| #67 Assess PyInstaller compatibility with mode split | Close | Replaced by PoC 1b, which tests the new pipeline instead |
+| #68 Add plugin entry point install script | Close | Replaced by WP 5 (`install.sh` also installs the plugin) |
+| #69 Add HTR entry point run script | Close | Obsolete: the binary itself is the entry point |
+| #125 Replace `htr_pipeline` with local implementation | Keep | Is WP 0 |
+| #147 Add curl installation line to docs | Keep | Is WP 7; its note (put it at the start of the docs) still applies |
+| #180 Plan distribution via prebuilt binary and curl installer | Keep | This ADR; closes with WP 2 |
 
 The PoCs (1a–1c) come before the CI and installer work because each could
 change the design; each takes hours, not days. The CalVer and `nightly`
