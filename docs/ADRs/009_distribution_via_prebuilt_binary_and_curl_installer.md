@@ -33,7 +33,8 @@ Existing facts this plan builds on:
 ## Decision
 
 1. **Ship a prebuilt binary per OS** (PyInstaller, one-dir mode), containing
-   the CLI (`run_htr`) and the default pipeline with its models.
+   the CLI (`run_htr`) and the code of all ONNX/numpy pipelines. Models are
+   not bundled: they are downloaded from the HF Hub on first use and cached.
 2. **Build it in GitHub Actions** with an OS matrix (Linux first, then
    Windows). Releases use CalVer `YYYY.MM.PATCH` (e.g. `2026.12.0`, hotfix
    `2026.12.1`), computed by CI. See [CI/CD flow](#cicd-flow).
@@ -55,7 +56,7 @@ Existing facts this plan builds on:
 xournalpp-htr-<os>-<arch>.zip
 ├── xournalpp_htr/           # PyInstaller one-dir bundle
 │   ├── run_htr              # entry point (run_htr.exe on Windows)
-│   └── _internal/...        # libs + models
+│   └── _internal/...        # libs (models are downloaded on first use)
 ├── plugin/
 │   ├── main.lua
 │   ├── plugin.ini
@@ -329,9 +330,10 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | # | Work package | Notes |
 |---|---|---|
 | 0 | Make the best pipeline the default, drop `htr_pipeline` | First: PoC 1b needs the new pipeline |
+| 0b | Remove pipelines that cannot run in the binary (need `torch`/`transformers` or a local export, e.g. TrOCR, OnlineHTR) and their extras | Never made ONNX/numpy-ready because their accuracy was subpar |
 | 1a | PoC: plugin renders the PDF via `app.export`, same result as `xournalpp -p` | Decides the [Xournal++ dependency](#xournal-dependency) design |
-| 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time, is `torch` pulled in? | Answers open questions 1 and 2; the old PoC used `htr_pipeline` |
-| 1c | PoC: Flatpak Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
+| 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without `torch` and that `torch` is not pulled into the binary | Answers open question 2; the old PoC used `htr_pipeline` |
+| 1c | PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
 | 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
 | 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
@@ -370,33 +372,35 @@ uncertain to test first.
 
 ### Cons
 
-- Binary size (bundled models and libs) and per-OS build maintenance.
+- Binary size (bundled libs) and per-OS build maintenance.
+- The first run of each pipeline needs internet access to download its models.
 - `curl | bash` requires trust; mitigated by version pinning, checksums and a
   short readable script.
 
 ## Open questions
 
-1. **Models**: bundle in the zip or download on first run? Pipelines already
-   fetch their models from the HF Hub at runtime and cache them
-   (`inference_models.py`), so downloading on first run keeps the zip small and
-   lets users pick any other pipeline whose code and runtime are in the binary
-   (ONNX/numpy). Pipelines needing `torch`/`transformers` (TrOCR) or a local
-   export (OnlineHTR) are not available in the binary. Bundling only the
-   default pipeline's models would add offline support.
-2. **Dependencies**: does the default pipeline run without `torch` (ONNX /
-   numpy only)? That decides binary size. Verify in the spike.
+1. ~~**Models**: bundle or download?~~ **Decided: download on first use**
+   (see [Decision](#decision) item 1). Pipelines already fetch their models
+   from the HF Hub and cache them (`inference_models.py`); this keeps the zip
+   small and lets users pick any pipeline in the binary. Pipelines that cannot
+   run in the binary are removed (WP 0b).
+2. **Dependencies**: the default pipeline should run without `torch` (ONNX /
+   numpy only), which keeps the binary small. Verified in PoC 1b.
 3. **Flatpak/snap Xournal++**: can the plugin execute a binary outside the
-   sandbox?
+   sandbox? Answered by PoC 1c.
 4. **Xournal++ dependency**: does `app.export` replace the `xournalpp -p`
-   call, or is the configured-path fallback needed? See
+   call, or is the configured-path fallback needed? Answered by PoC 1a, see
    [Xournal++ dependency](#xournal-dependency).
 
 ## Alternatives
 
 - **`pip`/`pipx install`**: still requires Python and does not install the
   Lua plugin.
-- **Single-file PyInstaller binary**: simpler to ship but unpacks on every
-  launch; slow startup.
+- **Single-file PyInstaller binary** (`--onefile`): one file instead of a
+  folder, but it is a self-extracting archive. Every launch first unpacks all
+  bundled libraries (hundreds of MB) to a temporary folder and deletes them on
+  exit, which adds seconds to every `Ctrl+F1`. One-dir mode unpacks once at
+  install time.
 - **Native packages (deb, AppImage, MSI)**: better UX per platform but much
   more maintenance. Revisit if the curl installer proves insufficient.
 - **Docker**: wrong fit for a desktop plugin calling a local binary.
