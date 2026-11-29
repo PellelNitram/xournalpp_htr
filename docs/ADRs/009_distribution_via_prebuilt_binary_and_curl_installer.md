@@ -343,7 +343,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without `torch` and that `torch` is not pulled into the binary | Answers open question 2; the old PoC used `htr_pipeline` |
 | 1c | PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
 | 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
-| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | |
+| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
 | 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | |
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
