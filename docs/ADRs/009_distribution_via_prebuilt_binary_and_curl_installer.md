@@ -91,13 +91,21 @@ zip installed by a script anyway, the folder costs nothing, so we use one-dir.
 
 ### What `install.sh` does
 
+`install.sh` is kept thin: it only fetches the binary, and all configuration
+lives in `xournalpp_htr setup` (same split as
+[fizzy-cli](https://github.com/basecamp/fizzy-cli)):
+
 1. Detect OS and architecture; pick the matching zip.
 2. Download zip and checksum from the release, verify SHA256.
 3. Unpack to `~/.local/share/xournalpp-htr/<version>/`, symlink `current`.
-4. Find the Xournal++ plugin directory (native `~/.config/xournalpp/plugins/`;
-   Flatpak and snap paths detected; ask if none found).
-5. Copy `plugin/` there and write `config.lua` pointing at the binary.
-6. Print a success message and the shortcut (`Ctrl+F1`).
+4. Run `xournalpp_htr setup` (finds the plugin directory, copies the plugin,
+   writes `config.lua`; see [Command-line interface](#command-line-interface)).
+5. Print a success message and the shortcut (`Ctrl+F1`).
+
+Configuration logic is Python, so it is unit-testable, shared with `doctor`,
+and identical on Windows, where `install.ps1` is an equally thin download
+script. `--uninstall` stays in the install script, since a running Windows
+executable cannot delete itself.
 
 Each release ships its own `install.sh`, and CI writes that release's version
 into it when publishing. A script therefore always installs the release it
@@ -116,7 +124,16 @@ a special GitHub redirect: GitHub answers it with an HTTP redirect to
 that is neither a draft nor a pre-release. Only the redirect gives a URL that never changes yet always
 installs the newest release.
 
-There is no `--version` flag. Flags: `--uninstall`, `--plugin-dir <path>`.
+There is no `--version` flag. Flags: `--uninstall`, `--plugin-dir <path>`
+(passed on to `setup`).
+
+**Why not serve `install.sh` from `master`** (as fizzy-cli does, with one URL
+that always fetches the latest release)? With monthly releases, the script on
+`master` and the latest release can disagree for weeks. Example: on Dec 5 a
+PR renames the archive from `.zip` to `.tar.gz` and updates `install.sh` on
+`master` to match. The latest release, `2026.12.0`, still only has the `.zip`
+until `2027.01.0` on Jan 1, so every install in between fails with a 404.
+A script attached to its release always matches that release's files.
 
 ### CI/CD flow
 
@@ -363,7 +380,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 2b | Single entry point `xournalpp_htr` with subcommands `run` (from `run_htr.py`), `setup` (from `configure.py`) and `doctor` | Before 3, so the CLI changes land in the new structure |
 | 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
-| 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | |
+| 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`; install test in CI | |
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
