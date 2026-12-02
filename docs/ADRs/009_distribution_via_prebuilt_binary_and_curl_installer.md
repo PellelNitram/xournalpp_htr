@@ -134,6 +134,9 @@ PR renames the archive from `.zip` to `.tar.gz` and updates `install.sh` on
 `master` to match. The latest release, `2026.12.0`, still only has the `.zip`
 until `2027.01.0` on Jan 1, so every install in between fails with a 404.
 A script attached to its release always matches that release's files.
+fizzy-cli can afford `master` because it ships a single binary whose archive
+name follows a fixed GoReleaser pattern and it releases often, so such a
+mismatch rarely arises and is short-lived.
 
 ### CI/CD flow
 
