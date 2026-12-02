@@ -33,7 +33,7 @@ Existing facts this plan builds on:
 ## Decision
 
 1. **Ship a prebuilt binary per OS** (PyInstaller, one-dir mode), containing
-   the CLI (`run_htr`) and the code of all ONNX/numpy pipelines. Models are
+   the CLI (`xournalpp_htr`) and the code of all ONNX/numpy pipelines. Models are
    not bundled: they are downloaded from the HF Hub on first use and cached.
 2. **Build it in GitHub Actions** with an OS matrix (Linux first, then
    Windows). Releases use CalVer `YYYY.MM.PATCH` (e.g. `2026.12.0`, hotfix
@@ -47,15 +47,32 @@ Existing facts this plan builds on:
    developer mode plus training extras (see ADR 006).
 6. **Platform order**: Linux, then Windows (PowerShell `install.ps1`). macOS
    only once requested in a GitHub issue.
+7. **One entry point, `xournalpp_htr`, with subcommands** replaces
+   `run_htr.py` and `xournalpp-htr-configure` (see
+   [Command-line interface](#command-line-interface)).
 
 ## Final setup
+
+### Command-line interface
+
+The binary (and, in developer mode, the installed package) exposes a single
+command with subcommands:
+
+| Subcommand | Does | Replaces |
+|---|---|---|
+| `xournalpp_htr run -if <xopp> -of <pdf> [-p <pipeline>] [--input-pdf <pdf>]` | Produce the searchable PDF; what the plugin calls | `run_htr.py` |
+| `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging | `xournalpp-htr-configure` |
+| `xournalpp_htr doctor` | Health check: binary version, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
+
+`setup` and `doctor` share the detection code. New subcommands (e.g. a
+`benchmark`) can be added later without new entry points.
 
 ### Release contents (per OS)
 
 ```
 xournalpp-htr-<os>-<arch>.zip
 ├── xournalpp_htr/           # PyInstaller one-dir bundle
-│   ├── run_htr              # entry point (run_htr.exe on Windows)
+│   ├── xournalpp_htr        # entry point (xournalpp_htr.exe on Windows)
 │   └── _internal/...        # libs (models are downloaded on first use)
 ├── plugin/
 │   ├── main.lua
@@ -103,7 +120,7 @@ There is no `--version` flag. Flags: `--uninstall`, `--plugin-dir <path>`.
 
 ### CI/CD flow
 
-Every trigger runs the same build job per OS: `pyinstaller run_htr.spec`,
+Every trigger runs the same build job per OS: `pyinstaller xournalpp_htr.spec`,
 smoke test, zip. The smoke test runs the built binary on a fixture and
 checks that it exits cleanly and writes a PDF with a text layer. The fixture
 is `data/2024-07-26_minimal.xopp` from the HF dataset
@@ -176,7 +193,7 @@ Windows machines:
 
 | Target | Does |
 |---|---|
-| `make build-binary` | `pyinstaller run_htr.spec` + zip into `dist/` |
+| `make build-binary` | `pyinstaller xournalpp_htr.spec` + zip into `dist/` |
 | `make smoke-test-binary` | Run the built binary on the `.xopp` fixture |
 | `make install-local` | Run `install.sh` against the local `dist/` zip (no download) |
 | `scripts/next_calver.sh` | Print the next CalVer tag (dry run of the release logic) |
@@ -305,7 +322,7 @@ via the Lua API (`app.export`, Xournal++ ≥ 1.2). The plugin exports to a
 temporary PDF and calls
 
 ```
-run_htr -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.pdf
+xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.pdf
 ```
 
 - No Xournal++ path to find or configure on any OS or packaging.
@@ -326,7 +343,7 @@ the plugin config, which the user can edit:
 
 ```lua
 -- ~/.config/xournalpp/plugins/xournalpp_htr/config.lua
-_M.htr_executable = "/home/me/.local/share/xournalpp-htr/current/xournalpp_htr/run_htr"
+_M.htr_executable = "/home/me/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr"
 _M.xournalpp_executable = "xournalpp"                                     -- native, on PATH
 -- _M.xournalpp_executable = "flatpak run com.github.xournalpp.xournalpp"  -- Flatpak
 -- _M.xournalpp_executable = "/home/me/Apps/Xournal++.AppImage"            -- AppImage
@@ -343,6 +360,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without `torch` and that `torch` is not pulled into the binary | Answers open question 2; the old PoC used `htr_pipeline` |
 | 1c | PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
 | 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
+| 2b | Single entry point `xournalpp_htr` with subcommands `run` (from `run_htr.py`), `setup` (from `configure.py`) and `doctor` | Before 3, so the CLI changes land in the new structure |
 | 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
 | 5 | `install.sh`: download, checksum, plugin config, `--uninstall`, `--plugin-dir`; install test in CI | |
