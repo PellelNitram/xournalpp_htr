@@ -1676,7 +1676,7 @@ DOESN'T WORK SOMEHOW:
 <p><a href="https://www.youtube.com/watch?v=FGD_O8brGNY"><img alt="Xournal++ HTR - Concept 1 - Demo" src="https://img.youtube.com/vi/FGD_O8brGNY/0.jpg" /></a></p>
 <p>Despite not being perfect, the main take away is that the performance is surprisingly good given that the underlying algorithm has not been optimised for Xournal++ data at all.</p>
 <p><strong>The performance is sufficiently good to be useful for the Xournal++ user base.</strong></p>
-<p>Feel free to play around with the demo yourself using <a href="https://github.com/PellelNitram/xournalpp_htr/blob/master/scripts/demo_concept_1.sh">this code</a> after <a href="../installation_user/">installing this project</a>. The "concept 1" is also what is currently used in the plugin and shown in the <a href="https://www.youtube.com/watch?v=boXm7lPFSRQ">90 seconds demo</a>.</p>
+<p>The "concept 1" is what is shown in the <a href="https://www.youtube.com/watch?v=boXm7lPFSRQ">90 seconds demo</a>. It was the default pipeline (<code>2024-07-18_htr_pipeline</code>) until our own models replaced it (#125).</p>
 <p>Next steps to improve the performance of the handwritten text recognition even further could be:</p>
 <ul>
 <li>Re-train the algorithm on Xournal++ specific data, while potentially using data augmentation.</li>
@@ -1690,7 +1690,7 @@ DOESN'T WORK SOMEHOW:
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py
 </code></pre></div>
 <p>To benchmark a specific pipeline or change the output format:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2024</span>-07-18_htr_pipeline
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-10-17_yolo_detector_simple_htr_ondb_beam_vocab
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-06-07_htr_pipeline_native
 uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--format<span class="w"> </span>json
 </code></pre></div>
@@ -1725,7 +1725,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 15, 2026 09:21:54 BST">August 15, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 10:39:34 GMT">December 5, 2026</span>
   </span>
 
     
