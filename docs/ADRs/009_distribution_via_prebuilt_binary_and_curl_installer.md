@@ -18,8 +18,8 @@ to replace this with a download-and-run experience built by CI.
 Existing facts this plan builds on:
 
 - The Lua plugin (`plugin/main.lua`) already shells out via `os.execute` to
-  `python_executable run_htr.py -if <xopp> -of <pdf>`. Swapping in a binary is
-  a one-line change.
+  `python_executable run_htr.py -if <xopp> -of <pdf>`, so switching to a binary
+  is a small change.
 - The [PyInstaller PoC](../PoCs/simplify_installation_with_single_file_executable.md)
   already produced a working Linux binary (then with bundled `htr_pipeline`
   models).
@@ -27,8 +27,8 @@ Existing facts this plan builds on:
   [ADR 008](008_keep_htr_pipeline_until_native_parity.md):
   `2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab` (stroke-based
   word detector + SimpleHTR-OnDB, beam search + word list) is the current best
-  pipeline (see [OnlineHTR](../models/online_htr.md)). **The binary bundles this
-  pipeline and `htr_pipeline` is dropped** (#125).
+  pipeline (see [OnlineHTR](../models/online_htr.md)). **It becomes the
+  default pipeline of the binary and `htr_pipeline` is dropped** (#125).
 
 ## Decision
 
@@ -60,26 +60,30 @@ command with subcommands:
 
 | Subcommand | Does | Replaces |
 |---|---|---|
-| `xournalpp_htr run -if <xopp> -of <pdf> [-p <pipeline>] [--input-pdf <pdf>]` | Produce the searchable PDF; what the plugin calls | `run_htr.py` |
-| `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging | `xournalpp-htr-configure` |
+| `xournalpp_htr run -if <xopp> -of <pdf> [-p <pipeline>] [--input-pdf <pdf>]` | Produce the searchable PDF; what the plugin calls. `--xournalpp <command>` only if the [fallback](#xournal-dependency) is needed | `run_htr.py` |
+| `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging. `setup --remove` deletes the plugin folder again (used by `--uninstall`) | `xournalpp-htr-configure` |
 | `xournalpp_htr doctor` | Health check: binary version, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
 
 `setup` and `doctor` share the detection code. New subcommands (e.g. a
 `benchmark`) can be added later without new entry points.
 
-### Release contents (per OS)
+### Release contents
+
+Assets of each release:
 
 ```
-xournalpp-htr-<os>-<arch>.zip
-├── xournalpp_htr/           # PyInstaller one-dir bundle
-│   ├── xournalpp_htr        # entry point (xournalpp_htr.exe on Windows)
-│   └── _internal/...        # libs (models are downloaded on first use)
-├── plugin/
-│   ├── main.lua
-│   ├── plugin.ini
-│   └── config.lua.template
-└── SHA256SUMS               # published next to the zip, checked by install.sh
+xournalpp-htr-<os>-<arch>.zip  # one per OS
+├── xournalpp_htr/             # PyInstaller one-dir bundle
+│   ├── xournalpp_htr          # entry point (xournalpp_htr.exe on Windows)
+│   └── _internal/...          # libs (models are downloaded on first use)
+└── plugin/                    # copied into Xournal++ by `xournalpp_htr setup`
+    ├── main.lua
+    └── plugin.ini
+SHA256SUMS                     # checksums of the zips, checked by install.sh
+install.sh                     # (install.ps1 once Windows is supported)
 ```
+
+`config.lua` is not shipped; `setup` writes it.
 
 PyInstaller bundles code, interpreter and libraries in one of two forms.
 *One-dir* (`--onedir`, default) produces a folder with the executable and an
@@ -124,8 +128,13 @@ a special GitHub redirect: GitHub answers it with an HTTP redirect to
 that is neither a draft nor a pre-release. Only the redirect gives a URL that never changes yet always
 installs the newest release.
 
-There is no `--version` flag. Flags: `--uninstall`, `--plugin-dir <path>`
-(passed on to `setup`).
+There is no `--version` flag. Flags:
+
+- `--plugin-dir <path>`: passed on to `setup`.
+- `--uninstall`: runs `xournalpp_htr setup --remove`, then deletes
+  `~/.local/share/xournalpp-htr/`.
+- `--from-zip <path>`: install a local zip instead of downloading one (used
+  by `make install-local` and the CI install test).
 
 **Why not serve `install.sh` from `master`** (as fizzy-cli does, with one URL
 that always fetches the latest release)? With monthly releases, the script on
@@ -149,12 +158,13 @@ is `data/2024-07-26_minimal.xopp` from the HF dataset
 which is added to the same dataset as `data/2024-07-26_minimal.pdf`. Nothing
 is committed to the repo; CI downloads both pinned to a dataset revision. With
 the PDF at hand the smoke test needs no Xournal++ (see
-[Xournal++ dependency](#xournal-dependency)). A release is only published if the
-smoke test passes.
+[Xournal++ dependency](#xournal-dependency)). A release (including `nightly`)
+is only published if all [automated checks](#automated-checks-instead-of-manual-testing)
+pass.
 
 | Trigger | Result | Audience |
 |---|---|---|
-| Pull request | Build + smoke test, zip as workflow run artifact | Review |
+| Pull request | Build + automated checks, zip as workflow run artifact | Review |
 | Push to `master` | Same, plus overwrite the rolling `nightly` pre-release | Testing on own machines |
 | Monthly cron (1st of the month) | If commits since the last tag: compute next CalVer, tag, publish Release | Users |
 | Manual button (`workflow_dispatch`) | Same as cron, on demand (hotfixes) | Users |
@@ -179,15 +189,15 @@ that has this checkbox set. Monthly and hotfix releases never set it.
 the gap between "merged to `master`" and "released":
 
 - Test the latest `master` exactly as a user would (real `install.sh`, real
-  zip, real plugin) on the Linux and Windows machines, before the monthly
-  release picks it up.
+  zip, real plugin) on the Linux and Windows machines, when wanted (e.g.
+  after risky merges).
 - Hand a fix to someone who reported a bug without waiting up to a month or
   cutting a hotfix release.
 - Workflow run artifacts cannot do this: they need a login, expire, have no
   stable URL and are not what `install.sh` downloads.
 
-**How it works.** On every push to `master` whose build and smoke test pass,
-CI:
+**How it works.** On every push to `master` whose build and automated
+checks pass, CI:
 
 1. Moves the git tag `nightly` to the new commit (force-update).
 2. Replaces all assets of the GitHub Release `nightly` (zips, `SHA256SUMS`,
@@ -203,7 +213,7 @@ pre-releases, so the user curl command never installs it. Install it with:
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh | bash
 ```
 
-Re-running the monthly install command switches back to the stable release.
+Re-running the normal install command switches back to the stable release.
 
 ### Local execution
 
@@ -214,8 +224,8 @@ Windows machines:
 | Target | Does |
 |---|---|
 | `make build-binary` | `pyinstaller xournalpp_htr.spec` + zip into `dist/` |
-| `make smoke-test-binary` | Run the built binary on the `.xopp` fixture |
-| `make install-local` | Run `install.sh` against the local `dist/` zip (no download) |
+| `make smoke-test-binary` | Run the built binary on the `.xopp` + PDF fixture |
+| `make install-local` | `install.sh --from-zip dist/<zip>` (no download) |
 | `scripts/next_calver.sh` | Print the next CalVer tag (dry run of the release logic) |
 
 Only the publishing steps (tagging, uploading release assets) need GitHub and
@@ -228,7 +238,7 @@ Docker if that need comes up later (it cannot emulate Windows runners).
 ### Development life cycle
 
 ```
-merge to master ──► nightly updated ──► test on own Linux/Windows machines
+merge to master ──► nightly updated ──► automated checks (+ optional manual test)
                                           │
                        ┌──────────────────┴──────────────────┐
                     all good                        bug in released version
@@ -260,7 +270,7 @@ Each check runs on every OS of the matrix:
 | Check | Catches | Runs on |
 |---|---|---|
 | Smoke test (fixture above) | Binary does not start, missing libs or models, broken CLI | Every build |
-| Install test: run `install.sh` / `install.ps1` against the built zip in the clean runner, check plugin files, `config.lua` and binary path, then `--uninstall` | Broken installer, wrong paths | Every build |
+| Install test: `install.sh --from-zip` (later `install.ps1`) on the clean runner, check plugin files, `config.lua` and binary path, run `xournalpp_htr doctor`, then `--uninstall` | Broken installer or `setup`, wrong paths | Every build |
 | `luac -p` on the plugin | Lua syntax errors | Every build |
 | Quality gate: see below | Silent accuracy regressions | Release workflow (and `nightly`) |
 
@@ -269,7 +279,8 @@ and a lower score on a larger dataset is not a regression. The gate therefore
 never compares against a stored score, but against the previous release on
 the same data:
 
-1. Download the previous release's binary via its fixed URL.
+1. Download the previous release's binary via its fixed URL (the gate is
+   skipped for the very first release).
 2. Run it and the candidate on the current benchmark revision.
 3. Fail if the candidate's recall × (1 − CER) is more than a set margin below
    the previous release's.
@@ -318,14 +329,15 @@ the current one):
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash
 ```
 
-**Uninstall** (removes `~/.local/share/xournalpp-htr/` and the plugin folder;
-the HF Hub model cache is left alone and printed for manual removal):
+**Uninstall** (removes the plugin folder via `setup --remove` and
+`~/.local/share/xournalpp-htr/`; the HF Hub model cache is left alone and
+printed for manual removal):
 
 ```bash
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash -s -- --uninstall
 ```
 
-Prerequisite: Xournal++ itself is installed, see below.
+Prerequisite: Xournal++ ≥ 1.2 is installed, see below.
 
 ## Xournal++ dependency
 
@@ -346,8 +358,8 @@ xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.p
 ```
 
 - No Xournal++ path to find or configure on any OS or packaging.
-- The smoke test runs on a committed `.xopp` + PDF fixture pair, so CI needs
-  no Xournal++.
+- The smoke test runs on a `.xopp` + PDF fixture pair from
+  `xournalpp_htr_examples`, so CI needs no Xournal++.
 - Needs a new `--input-pdf` option; without it the CLI keeps calling
   `xournalpp` as today (developer mode, scripts).
 - To verify in a POC: `app.export` produces the same PDF as `xournalpp -p`.
@@ -357,8 +369,8 @@ xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.p
   unaffected by `--input-pdf` and needs no `--xournalpp` option. Confirm by
   building and running the demo image after the change.
 
-**Fallback if `app.export` falls short: a configured path.** The binary takes
-`--xournalpp <command>`; `xournalpp_htr setup` detects Xournal++ and writes
+**Fallback if `app.export` falls short: a configured path.**
+`xournalpp_htr run` takes `--xournalpp <command>`; `xournalpp_htr setup` detects Xournal++ and writes
 it into the plugin config, which the user can edit:
 
 ```lua
@@ -380,13 +392,18 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 1b | PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without `torch` and that `torch` is not pulled into the binary | Answers open question 2; the old PoC used `htr_pipeline` |
 | 1c | PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
 | 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
-| 2b | Single entry point `xournalpp_htr` with subcommands `run` (from `run_htr.py`), `setup` (from `configure.py`) and `doctor` | Before 3, so the CLI changes land in the new structure |
+| 2b | Single entry point `xournalpp_htr` with subcommands `run` (from `run_htr.py`), `setup` incl. `--remove` (from `configure.py`) and `doctor` | Before 3, so the CLI changes land in the new structure |
 | 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
-| 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`; install test in CI | |
+| 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`, `--from-zip`; install test in CI | |
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
+
+The PoCs (1a–1c) come before the CI and installer work because each could
+change the design; each takes hours, not days. The CalVer and `nightly`
+workflows need no PoC: they are standard GitHub Actions with nothing
+uncertain to test first.
 
 Each row becomes one GitHub issue in the Installation milestone. Existing
 issues in the milestone predate this ADR; where one still fits it is reused,
@@ -396,16 +413,11 @@ otherwise it is closed:
 |---|---|---|
 | #66 Define installation modes and code splitting | Close (with this ADR) | Modes decided in [Decision](#decision) item 5 |
 | #67 Assess PyInstaller compatibility with mode split | Close | Replaced by PoC 1b, which tests the new pipeline instead |
-| #68 Add plugin entry point install script | Close | Replaced by WP 5 (`install.sh` also installs the plugin) |
-| #69 Add HTR entry point run script | Close | Obsolete: the binary itself is the entry point |
+| #68 Add plugin entry point install script | Close | Replaced by WP 2b + 5 (`install.sh` calls `setup`, which installs the plugin) |
+| #69 Add HTR entry point run script | Close | Replaced by WP 2b (`xournalpp_htr run`) |
 | #125 Replace `htr_pipeline` with local implementation | Keep | Is WP 0 |
 | #147 Add curl installation line to docs | Keep | Is WP 7; its note (put it at the start of the docs) still applies |
 | #180 Plan distribution via prebuilt binary and curl installer | Keep | This ADR; closes with WP 2 |
-
-The PoCs (1a–1c) come before the CI and installer work because each could
-change the design; each takes hours, not days. The CalVer and `nightly`
-workflows need no PoC: they are standard GitHub Actions with nothing
-uncertain to test first.
 
 ## Consequences
 
@@ -431,7 +443,7 @@ uncertain to test first.
    small and lets users pick any pipeline in the binary. Pipelines that cannot
    run in the binary are removed (WP 0b).
 2. **Dependencies**: the default pipeline should run without `torch` (ONNX /
-   numpy only), which keeps the binary small. Verified in PoC 1b.
+   numpy only), which keeps the binary small. To be verified in PoC 1b.
 3. **Flatpak/snap Xournal++**: can the plugin execute a binary outside the
    sandbox? Answered by PoC 1c.
 4. **Xournal++ dependency**: does `app.export` replace the `xournalpp -p`
@@ -440,8 +452,8 @@ uncertain to test first.
 
 ## Alternatives
 
-- **`pip`/`pipx install`**: still requires Python and does not install the
-  Lua plugin.
+- **`pip`/`pipx install`**: requires Python (and a matching version) on the
+  user's machine, which is exactly the burden this ADR removes.
 - **Single-file PyInstaller binary** (`--onefile`): one file instead of a
   folder, but it is a self-extracting archive. Every launch first unpacks all
   bundled libraries (hundreds of MB) to a temporary folder and deletes them on
