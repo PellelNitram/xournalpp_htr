@@ -1,0 +1,2693 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Developing handwritten text recognition for Xournal++">
+      
+      
+      
+      
+        <link rel="prev" href="../008_keep_htr_pipeline_until_native_parity/">
+      
+      
+        <link rel="next" href="../../PoCs/simplify_installation_with_single_file_executable/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>009 Distribution via prebuilt binary and curl installer - Xournal++ HTR</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-009-distribute-via-prebuilt-binary-and-curl-bash-installer" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Xournal++ HTR" class="md-header__button md-logo" aria-label="Xournal++ HTR" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Xournal++ HTR
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              009 Distribution via prebuilt binary and curl installer
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/PellelNitram/xournalpp_htr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PellelNitram/xournalpp_htr
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Xournal++ HTR" class="md-nav__button md-logo" aria-label="Xournal++ HTR" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Xournal++ HTR
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/PellelNitram/xournalpp_htr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    PellelNitram/xournalpp_htr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Introduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started as User
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started as User
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation_user/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started as Developer
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started as Developer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation_developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../demo_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Demo Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../annotation_guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Annotation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADRs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADRs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../001_design_of_huggingface_space_dockerfile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    001 Design of HuggingFace Space Dockerfile
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../002_use_HuggingFace_ecosystem_for_ML/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    002 Use HuggingFace ecosystem for ML
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../003_define_target_architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    003 Define target architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../004_ground_truth_schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    004 Ground truth schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../005_prediction_bounding_box_coordinate_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    005 Prediction bounding box coordinate system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../006_model_registry_and_training_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    006 Model registry and training environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../007_model_demos_local_only/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    007 Model demos local only
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../008_keep_htr_pipeline_until_native_parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    008 Keep htr_pipeline until native parity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    009 Distribution via prebuilt binary and curl installer
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    009 Distribution via prebuilt binary and curl installer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Final setup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Final setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#command-line-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command-line interface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#release-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release contents
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-installsh-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What install.sh does
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cicd-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI/CD flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-nightly-pre-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The nightly pre-release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#local-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local execution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-life-cycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development life cycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automated-checks-instead-of-manual-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated checks instead of manual testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User experience
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xournal-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Xournal++ dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Work packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pros
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternatives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternatives
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PoCs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PoCs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PoCs/simplify_installation_with_single_file_executable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Simplify Installation with single file executable
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Models
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/word_detector/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WordDetector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/simple_htr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleHTR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/simple_htr_ondb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleHTR-OnDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/word_detector_yolo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WordDetectorYOLO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/word_detector_rf_detr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WordDetectorRFDETR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/word_detector_online/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WordDetectorOnline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/online_htr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OnlineHTR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/trocr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TrOCR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/pp_ocrv5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PP-OCRv5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/lfm3_vl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LFM3-VL-2B
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../models/indra/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Indra
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Issue Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../funding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Funding
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#final-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Final setup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Final setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#command-line-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command-line interface
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#release-contents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release contents
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-installsh-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What install.sh does
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cicd-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI/CD flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-nightly-pre-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The nightly pre-release
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#local-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local execution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development-life-cycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development life cycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#automated-checks-instead-of-manual-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Automated checks instead of manual testing
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-experience" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        User experience
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xournal-dependency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Xournal++ dependency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Work packages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pros
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cons
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternatives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternatives
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-009-distribute-via-prebuilt-binary-and-curl-bash-installer">ADR 009 – Distribute via Prebuilt Binary and <code>curl | bash</code> Installer</h1>
+<ul>
+<li>Date: 2026-11-23</li>
+<li>Status: Proposed</li>
+<li>PRD: None</li>
+<li>Drivers: Martin Lellep (<a href="https://github.com/PellelNitram/">@PellelNitram</a>)</li>
+<li>Deciders: Martin Lellep (<a href="https://github.com/PellelNitram/">@PellelNitram</a>)</li>
+</ul>
+<h2 id="context">Context</h2>
+<p>Installing <code>xournalpp_htr</code> today means cloning the repo, running
+<code>INSTALL_LINUX.sh</code> (git clone of <code>HTRPipeline</code>, a Dropbox model download,
+<code>uv sync</code>, <code>xournalpp-htr-configure</code>) and hand-editing <code>plugin/config.lua</code>.
+This is Linux-only and too heavy for non-developers. The milestone
+<a href="https://github.com/PellelNitram/xournalpp_htr/milestone/3">Installation</a> aims
+to replace this with a download-and-run experience built by CI.</p>
+<p>Existing facts this plan builds on:</p>
+<ul>
+<li>The Lua plugin (<code>plugin/main.lua</code>) already shells out via <code>os.execute</code> to
+  <code>python_executable run_htr.py -if &lt;xopp&gt; -of &lt;pdf&gt;</code>, so switching to a binary
+  is a small change.</li>
+<li>The <a href="../../PoCs/simplify_installation_with_single_file_executable/">PyInstaller PoC</a>
+  already produced a working Linux binary (then with bundled <code>htr_pipeline</code>
+  models).</li>
+<li>The native pipeline has reached parity, which lifts the condition of
+  <a href="../008_keep_htr_pipeline_until_native_parity/">ADR 008</a>:
+  <code>2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab</code> (stroke-based
+  word detector + SimpleHTR-OnDB, beam search + word list) is the current best
+  pipeline (see <a href="../../models/online_htr/">OnlineHTR</a>). <strong>It becomes the
+  default pipeline of the binary and <code>htr_pipeline</code> is dropped</strong> (#125).</li>
+</ul>
+<h2 id="decision">Decision</h2>
+<ol>
+<li><strong>Ship a prebuilt binary per OS</strong> (PyInstaller, one-dir mode), containing
+   the CLI (<code>xournalpp_htr</code>) and the code of all ONNX/numpy pipelines. Models are
+   not bundled: they are downloaded from the HF Hub on first use and cached.</li>
+<li><strong>Build it in GitHub Actions</strong> with an OS matrix (Linux first, then
+   Windows). Releases use CalVer <code>YYYY.MM.PATCH</code> (e.g. <code>2026.12.0</code>, hotfix
+   <code>2026.12.1</code>), computed by CI. See <a href="#cicd-flow">CI/CD flow</a>.</li>
+<li><strong>Install via one command</strong>:
+   <code>curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash</code></li>
+<li><strong>The plugin calls the binary</strong>, not Python. <code>config.lua</code> is written by
+   <code>xournalpp_htr setup</code>, which the installer calls.</li>
+<li><strong>Two modes only</strong>: <em>user</em> (binary, nothing else) and <em>developer</em>
+   (clone + <code>uv sync</code>, as today). A separate "model developer" mode is just
+   developer mode plus training extras (see ADR 006).</li>
+<li><strong>Platform order</strong>: Linux, then Windows (PowerShell <code>install.ps1</code>). macOS
+   only once requested in a GitHub issue.</li>
+<li><strong>One entry point, <code>xournalpp_htr</code>, with subcommands</strong> replaces
+   <code>run_htr.py</code> and <code>xournalpp-htr-configure</code> (see
+   <a href="#command-line-interface">Command-line interface</a>).</li>
+</ol>
+<h2 id="final-setup">Final setup</h2>
+<h3 id="command-line-interface">Command-line interface</h3>
+<p>The binary (and, in developer mode, the installed package) exposes a single
+command with subcommands:</p>
+<table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>Does</th>
+<th>Replaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xournalpp_htr run -if &lt;xopp&gt; -of &lt;pdf&gt; [-p &lt;pipeline&gt;] [--input-pdf &lt;pdf&gt;]</code></td>
+<td>Produce the searchable PDF; what the plugin calls. <code>--xournalpp &lt;command&gt;</code> only if the <a href="#xournal-dependency">fallback</a> is needed</td>
+<td><code>run_htr.py</code></td>
+</tr>
+<tr>
+<td><code>xournalpp_htr setup</code></td>
+<td>Find the Xournal++ plugin directory (native, Flatpak, snap; <code>--plugin-dir</code> to override), copy the plugin there and write <code>config.lua</code> pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging. <code>setup --remove</code> deletes the plugin folder again (used by <code>--uninstall</code>)</td>
+<td><code>xournalpp-htr-configure</code></td>
+</tr>
+<tr>
+<td><code>xournalpp_htr doctor</code></td>
+<td>Health check: binary version and commit SHA, plugin dir and files, <code>config.lua</code> paths, Xournal++ found and version (≥ 1.2 for <code>app.export</code>), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><code>setup</code> and <code>doctor</code> share the detection code. New subcommands can be added
+later without new entry points; <code>benchmark</code> is planned as WP 9.</p>
+<h3 id="release-contents">Release contents</h3>
+<p>Assets of each release:</p>
+<div class="highlight"><pre><span></span><code>xournalpp-htr-&lt;os&gt;-&lt;arch&gt;.zip  # one per OS
+├── xournalpp_htr/             # PyInstaller one-dir bundle
+│   ├── xournalpp_htr          # entry point (xournalpp_htr.exe on Windows)
+│   └── _internal/...          # libs (models are downloaded on first use)
+└── plugin/                    # copied into Xournal++ by `xournalpp_htr setup`
+    ├── main.lua
+    └── plugin.ini
+SHA256SUMS                     # checksums of the zips, checked by install.sh
+install.sh                     # (install.ps1 once Windows is supported)
+</code></pre></div>
+<p><code>config.lua</code> is not shipped; <code>setup</code> writes it.</p>
+<p>PyInstaller bundles code, interpreter and libraries in one of two forms.
+<em>One-dir</em> (<code>--onedir</code>, default) produces a folder with the executable and an
+<code>_internal/</code> subfolder of libraries; it starts fast because everything is
+already on disk. <em>One-file</em> (<code>--onefile</code>) packs everything into a single
+executable that extracts itself to a temporary folder on every launch, which
+is slower and more often flagged by Windows antivirus. Since the release is a
+zip installed by a script anyway, the folder costs nothing, so we use one-dir.</p>
+<h3 id="what-installsh-does">What <code>install.sh</code> does</h3>
+<p><code>install.sh</code> is kept thin: it only fetches the binary, and all configuration
+lives in <code>xournalpp_htr setup</code> (same split as
+<a href="https://github.com/basecamp/fizzy-cli">fizzy-cli</a>):</p>
+<ol>
+<li>Detect OS and architecture; pick the matching zip.</li>
+<li>Download zip and checksum from the release, verify SHA256.</li>
+<li>Unpack to <code>~/.local/share/xournalpp-htr/&lt;version&gt;/</code>, symlink <code>current</code>.</li>
+<li>Run <code>xournalpp_htr setup</code> (finds the plugin directory, copies the plugin,
+   writes <code>config.lua</code>; see <a href="#command-line-interface">Command-line interface</a>).</li>
+<li>Print a success message and the shortcut (<code>Ctrl+F1</code>).</li>
+</ol>
+<p>Configuration logic is Python, so it is unit-testable, shared with <code>doctor</code>,
+and identical on Windows, where <code>install.ps1</code> is an equally thin download
+script. <code>--uninstall</code> stays in the install script, since a running Windows
+executable cannot delete itself.</p>
+<p>Each release ships its own <code>install.sh</code>, and CI writes that release's version
+into it when publishing. A script therefore always installs the release it
+was downloaded from, and the URL alone picks the version:</p>
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Installs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.../releases/latest/download/install.sh</code></td>
+<td>Latest stable release</td>
+</tr>
+<tr>
+<td><code>.../releases/download/2026.12.0/install.sh</code></td>
+<td>Exactly <code>2026.12.0</code></td>
+</tr>
+<tr>
+<td><code>.../releases/download/nightly/install.sh</code></td>
+<td>Current <code>nightly</code></td>
+</tr>
+</tbody>
+</table>
+<p>The different URL shapes are GitHub's, not ours: a specific release's file is
+at <code>releases/download/&lt;tag&gt;/&lt;file&gt;</code>, while <code>releases/latest/download/&lt;file&gt;</code> is
+a special GitHub redirect: GitHub answers it with an HTTP redirect to
+<code>releases/download/&lt;latest tag&gt;/&lt;file&gt;</code>, where <em>latest</em> is the newest release
+that is neither a draft nor a pre-release. Only the redirect gives a URL that never changes yet always
+installs the newest release.</p>
+<p>There is no <code>--version</code> flag. Flags:</p>
+<ul>
+<li><code>--plugin-dir &lt;path&gt;</code>: passed on to <code>setup</code>.</li>
+<li><code>--uninstall</code>: runs <code>xournalpp_htr setup --remove</code>, then deletes
+  <code>~/.local/share/xournalpp-htr/</code>.</li>
+<li><code>--from-zip &lt;path&gt;</code>: install a local zip instead of downloading one (used
+  by <code>make install-local</code> and the CI install test).</li>
+</ul>
+<p><strong>Why not serve <code>install.sh</code> from <code>master</code></strong> (as fizzy-cli does, with one URL
+that always fetches the latest release)? With monthly releases, the script on
+<code>master</code> and the latest release can disagree for weeks. Example: on Dec 5 a
+PR renames the archive from <code>.zip</code> to <code>.tar.gz</code> and updates <code>install.sh</code> on
+<code>master</code> to match. The latest release, <code>2026.12.0</code>, still only has the <code>.zip</code>
+until <code>2027.01.0</code> on Jan 1, so every install in between fails with a 404.
+A script attached to its release always matches that release's files.
+fizzy-cli can afford <code>master</code> because it ships a single binary whose archive
+name follows a fixed GoReleaser pattern and it releases often, so such a
+mismatch rarely arises and is short-lived.</p>
+<h3 id="cicd-flow">CI/CD flow</h3>
+<p>Every trigger runs the same build job per OS: <code>pyinstaller xournalpp_htr.spec</code>,
+smoke test, zip. The smoke test runs the built binary on a fixture and
+checks that it exits cleanly and writes a PDF with a text layer. The fixture
+is <code>data/2024-07-26_minimal.xopp</code> from the HF dataset
+<a href="https://huggingface.co/datasets/PellelNitram/xournalpp_htr_examples"><code>PellelNitram/xournalpp_htr_examples</code></a>
+(already used by <code>tests/conftest.py</code>), plus the PDF Xournal++ renders from it,
+which is added to the same dataset as <code>data/2024-07-26_minimal.pdf</code>. Nothing
+is committed to the repo; CI downloads both pinned to a dataset revision. With
+the PDF at hand the smoke test needs no Xournal++ (see
+<a href="#xournal-dependency">Xournal++ dependency</a>). A release (including <code>nightly</code>)
+is only published if all <a href="#automated-checks-instead-of-manual-testing">automated checks</a>
+pass.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Result</th>
+<th>Audience</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pull request</td>
+<td>Build + automated checks, zip as workflow run artifact</td>
+<td>Review</td>
+</tr>
+<tr>
+<td>Push to <code>master</code></td>
+<td>Same, plus overwrite the rolling <code>nightly</code> pre-release</td>
+<td>Testing on own machines</td>
+</tr>
+<tr>
+<td>Monthly cron (1st of the month)</td>
+<td>If commits since the last tag: compute next CalVer, tag, publish Release</td>
+<td>Users</td>
+</tr>
+<tr>
+<td>Manual button (<code>workflow_dispatch</code>)</td>
+<td>Same as cron, on demand (hotfixes)</td>
+<td>Users</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Workflow run artifacts</strong> live on the run page (Actions tab), need a GitHub
+  login, expire after 90 days and have no stable URL, so they are for
+  development only.</li>
+<li><strong>Version computation</strong>: find the latest <code>YYYY.MM.*</code> tag; same month →
+  bump PATCH, new month → <code>YYYY.MM.0</code>. Cron and button share this logic.</li>
+<li><strong>Tracing a release back to its code</strong>: a GitHub Release is always bound to
+  a git tag. The release job creates the tag <code>2026.12.0</code> on the exact commit
+  it built, so <code>git checkout 2026.12.0</code> restores that code.</li>
+<li><strong>Version inside the binary</strong>: before PyInstaller runs, the build writes the
+  version and commit SHA into <code>xournalpp_htr/_version.py</code> (or <code>hatch-vcs</code>
+  derives it from the git tag). <code>xournalpp_htr --version</code> and <code>doctor</code> print
+  e.g. <code>2026.12.0 (a1b2c3d)</code>, so bug reports name the exact build. For
+  <code>nightly</code>, whose tag moves on every push, this SHA (also in the release
+  notes) is the only stable link to the code.</li>
+</ul>
+<h3 id="the-nightly-pre-release">The <code>nightly</code> pre-release</h3>
+<p><em>Pre-release</em> and <em>nightly</em> are not two kinds of release. <em>Pre-release</em> is a
+checkbox GitHub offers on any release. It has two effects: the release page
+shows a "Pre-release" badge, and GitHub never treats it as the <em>latest</em>
+release. Since the user install command uses <code>releases/latest/...</code>, it
+resolves to the newest monthly or hotfix release, even when <code>nightly</code> was
+updated more recently. <em><code>nightly</code></em> is the name of the one release of ours
+that has this checkbox set. Monthly and hotfix releases never set it.</p>
+<p><strong>Purpose.</strong> Monthly releases are the only builds users get. <code>nightly</code> closes
+the gap between "merged to <code>master</code>" and "released":</p>
+<ul>
+<li>Test the latest <code>master</code> exactly as a user would (real <code>install.sh</code>, real
+  zip, real plugin) on the Linux and Windows machines, when wanted (e.g.
+  after risky merges).</li>
+<li>Hand a fix to someone who reported a bug without waiting up to a month or
+  cutting a hotfix release.</li>
+<li>Workflow run artifacts cannot do this: they need a login, expire, have no
+  stable URL and are not what <code>install.sh</code> downloads.</li>
+</ul>
+<p><strong>How it works.</strong> On every push to <code>master</code> whose build and automated
+checks pass, CI:</p>
+<ol>
+<li>Moves the git tag <code>nightly</code> to the new commit (force-update).</li>
+<li>Replaces all assets of the GitHub Release <code>nightly</code> (zips, <code>SHA256SUMS</code>,
+   <code>install.sh</code>) with the fresh ones, keeping it marked as <em>pre-release</em>.</li>
+<li>Writes the commit SHA and build date into the release notes, so a bug
+   report against <code>nightly</code> names the exact commit.</li>
+</ol>
+<p>There is always exactly one <code>nightly</code>, never a history of them. Its URL is
+stable, <code>.../releases/download/nightly/install.sh</code>; <code>releases/latest</code> ignores
+pre-releases, so the user curl command never installs it. Install it with:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p>Re-running the normal install command switches back to the stable release.</p>
+<h3 id="local-execution">Local execution</h3>
+<p>CI logic lives in <code>Makefile</code> targets and scripts, and the workflow YAML only
+calls them (thin workflows). The same commands run locally on the Linux and
+Windows machines:</p>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make build-binary</code></td>
+<td><code>pyinstaller xournalpp_htr.spec</code> + zip into <code>dist/</code></td>
+</tr>
+<tr>
+<td><code>make smoke-test-binary</code></td>
+<td>Run the built binary on the <code>.xopp</code> + PDF fixture</td>
+</tr>
+<tr>
+<td><code>make install-local</code></td>
+<td><code>install.sh --from-zip dist/&lt;zip&gt;</code> (no download)</td>
+</tr>
+<tr>
+<td><code>scripts/next_calver.sh</code></td>
+<td>Print the next CalVer tag (dry run of the release logic)</td>
+</tr>
+</tbody>
+</table>
+<p>Only the publishing steps (tagging, uploading release assets) need GitHub and
+stay CI-only.</p>
+<p>Debugging the workflow YAML itself locally is out of scope for this ADR.
+<a href="https://github.com/nektos/act"><code>act</code></a> could replay the Linux workflows in
+Docker if that need comes up later (it cannot emulate Windows runners).</p>
+<h3 id="development-life-cycle">Development life cycle</h3>
+<div class="highlight"><pre><span></span><code>merge to master ──► nightly updated ──► automated checks (+ optional manual test)
+                                          │
+                       ┌──────────────────┴──────────────────┐
+                    all good                        bug in released version
+                       │                                     │
+          1st of month: cron publishes      fix ──► merge ──► nightly ──► verify
+          YYYY.MM.0 (if anything changed)                     │
+                                             manual button publishes YYYY.MM.(N+1)
+</code></pre></div>
+<ol>
+<li>Every merge to <code>master</code> updates <code>nightly</code>.</li>
+<li>Every <code>nightly</code> build passes the automated checks below. Manual testing
+   on the Linux and Windows machines is optional (e.g. after risky merges);
+   releases must be safe without it.</li>
+<li>On the 1st of the month the cron publishes <code>YYYY.MM.0</code> if anything was
+   merged since the last release.</li>
+<li>If a bug in the current release is serious enough not to wait: fix it,
+   merge, verify the fix on <code>nightly</code>, then press the manual button. It runs
+   the same workflow as the cron and publishes the next PATCH, e.g.
+   <code>2026.12.1</code>.</li>
+</ol>
+<p>Monthly and hotfix releases are the same workflow with a different trigger,
+so there is only one release path to maintain.</p>
+<h3 id="automated-checks-instead-of-manual-testing">Automated checks instead of manual testing</h3>
+<p>Since nightlies will rarely be tested by hand, the release gate is automated.
+Each check runs on every OS of the matrix:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Catches</th>
+<th>Runs on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smoke test (fixture above)</td>
+<td>Binary does not start, missing libs or models, broken CLI</td>
+<td>Every build</td>
+</tr>
+<tr>
+<td>Install test: <code>install.sh --from-zip</code> (later <code>install.ps1</code>) on the clean runner, check plugin files, <code>config.lua</code> and binary path, run <code>xournalpp_htr doctor</code>, then <code>--uninstall</code></td>
+<td>Broken installer or <code>setup</code>, wrong paths</td>
+<td>Every build</td>
+</tr>
+<tr>
+<td><code>luac -p</code> on the plugin</td>
+<td>Lua syntax errors</td>
+<td>Every build</td>
+</tr>
+<tr>
+<td>Quality gate: see below (from WP 9)</td>
+<td>Silent accuracy regressions</td>
+<td>Release workflow (and <code>nightly</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quality gate.</strong> The benchmark dataset <code>xournalpp_htr_benchmark</code> will grow,
+and a lower score on a larger dataset is not a regression. The gate therefore
+never compares against a stored score, but against the previous release on
+the same data:</p>
+<ol>
+<li>Download the previous release's binary via its fixed URL (the gate is
+   skipped for the very first release).</li>
+<li>Run it and the candidate on the current benchmark revision.</li>
+<li>Fail if the candidate's recall × (1 − CER) is more than a set margin below
+   the previous release's.</li>
+</ol>
+<p>Dataset shift affects both binaries equally. Cost: two benchmark runs. If
+that is too slow or the old binary stops running on the CI image, fall back
+to pinning the benchmark revision in the repo together with its baseline
+score, and bump both deliberately when the dataset grows. Optionally, a
+non-blocking warning flags scores below a loose absolute floor (e.g. 50%).</p>
+<p>What stays untested automatically is the plugin running inside a real
+Xournal++ (menu, <code>app.export</code>, file dialog). That code changes rarely; test it
+by hand when it changes, on Linux and Windows:</p>
+<ol>
+<li>Install the build under test (<code>nightly</code> or <code>make install-local</code>).</li>
+<li>Open <code>2024-07-26_minimal.xopp</code> from <code>xournalpp_htr_examples</code> in Xournal++.</li>
+<li>Run <em>Plugin → Xournal++ HTR</em> (<code>Ctrl+F1</code>) and save the output PDF.</li>
+<li>Open the PDF, search for a word from the note and check that it is found
+   and highlighted at the right place.</li>
+</ol>
+<p>Automating this (e.g. <code>xvfb-run</code> + <code>xdotool</code>, or mocked Lua unit tests) is
+possible but out of scope.</p>
+<p>Should a bad release slip through anyway: every release stays installable via
+its fixed URL (<code>.../releases/download/&lt;previous version&gt;/install.sh</code>), which
+is the documented rollback, and the manual button ships the fix.</p>
+<h2 id="user-experience">User experience</h2>
+<p><strong>Install</strong></p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p><strong>Use</strong></p>
+<ol>
+<li>Open Xournal++, write notes, save the document.</li>
+<li>Menu <em>Plugin → Xournal++ HTR</em> (or <code>Ctrl+F1</code>).</li>
+<li>Choose where to save; a searchable PDF is written there.</li>
+</ol>
+<p><strong>Update</strong> (re-running the install command installs the latest release over
+the current one):</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p><strong>Uninstall</strong> (removes the plugin folder via <code>setup --remove</code> and
+<code>~/.local/share/xournalpp-htr/</code>; the HF Hub model cache is left alone and
+printed for manual removal):</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash<span class="w"> </span>-s<span class="w"> </span>--<span class="w"> </span>--uninstall
+</code></pre></div>
+<p><strong>Windows</strong> (from WP 8): <code>curl | bash</code> does not work there (no <code>bash</code>; under
+WSL it would install the Linux build, which the Windows Xournal++ cannot use).
+The PowerShell equivalent, also used for updates:</p>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"irm https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1 | iex"</span>
+</code></pre></div>
+<p><code>irm</code> downloads the script and <code>iex</code> runs it. The uninstall syntax for
+<code>install.ps1</code> is settled in WP 8.</p>
+<p>Prerequisite: Xournal++ ≥ 1.2 is installed, see below.</p>
+<h2 id="xournal-dependency">Xournal++ dependency</h2>
+<p>Producing the searchable PDF needs a render of the <code>.xopp</code> as PDF. Today the
+Python code calls <code>xournalpp &lt;file&gt; -p &lt;out.pdf&gt;</code> from <code>$PATH</code>
+(<code>utils.export_to_pdf_with_xournalpp</code>). That breaks for the binary on Windows
+(Xournal++ is rarely on <code>PATH</code>), for Flatpak/snap installs (the command is
+<code>flatpak run com.github.xournalpp.xournalpp</code>) and in CI (no Xournal++, no
+display).</p>
+<p><strong>Proposal: the plugin renders the PDF, the binary only adds the text layer.</strong>
+The plugin runs inside Xournal++, which can export the open document itself
+via the Lua API (<code>app.export</code>, Xournal++ ≥ 1.2). The plugin exports to a
+temporary PDF and calls</p>
+<div class="highlight"><pre><span></span><code>xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.pdf
+</code></pre></div>
+<ul>
+<li>No Xournal++ path to find or configure on any OS or packaging.</li>
+<li>The smoke test runs on a <code>.xopp</code> + PDF fixture pair from
+  <code>xournalpp_htr_examples</code>, so CI needs no Xournal++.</li>
+<li>Needs a new <code>--input-pdf</code> option; without it the CLI keeps calling
+  <code>xournalpp</code> as today (developer mode, scripts).</li>
+<li>To verify in a POC: <code>app.export</code> produces the same PDF as <code>xournalpp -p</code>.</li>
+<li><strong>Demo</strong>: the HF Space demo (<code>scripts/demo.py</code>) does not use the CLI or the
+  plugin. It calls <code>utils.export_to_pdf_with_xournalpp</code> directly, with
+  Xournal++ installed in its Docker image. That function stays, so the demo is
+  unaffected by <code>--input-pdf</code> and needs no <code>--xournalpp</code> option. Confirm by
+  building and running the demo image after the change.</li>
+</ul>
+<p><strong>Fallback if <code>app.export</code> falls short: a configured path.</strong>
+<code>xournalpp_htr run</code> takes <code>--xournalpp &lt;command&gt;</code>; <code>xournalpp_htr setup</code> detects Xournal++ and writes
+it into the plugin config, which the user can edit:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">-- ~/.config/xournalpp/plugins/xournalpp_htr/config.lua</span>
+<span class="nv">_M</span><span class="p">.</span><span class="py">htr_executable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/home/me/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr"</span>
+<span class="nv">_M</span><span class="p">.</span><span class="py">xournalpp_executable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"xournalpp"</span><span class="w">                                     </span><span class="c1">-- native, on PATH</span>
+<span class="c1">-- _M.xournalpp_executable = "flatpak run com.github.xournalpp.xournalpp"  -- Flatpak</span>
+<span class="c1">-- _M.xournalpp_executable = "/home/me/Apps/Xournal++.AppImage"            -- AppImage</span>
+<span class="c1">-- _M.xournalpp_executable = [[C:\Program Files\Xournal++\bin\xournalpp.exe]]  -- Windows</span>
+</code></pre></div>
+<h2 id="work-packages">Work packages</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Work package</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Make the best pipeline the default, drop <code>htr_pipeline</code></td>
+<td>First: PoC 1b needs the new pipeline</td>
+</tr>
+<tr>
+<td>0b</td>
+<td>Remove pipelines that cannot run in the binary (need <code>torch</code>/<code>transformers</code> or a local export, e.g. TrOCR, OnlineHTR) and their extras</td>
+<td>Never made ONNX/numpy-ready because their accuracy was subpar</td>
+</tr>
+<tr>
+<td>1a</td>
+<td>PoC: plugin renders the PDF via <code>app.export</code>, same result as <code>xournalpp -p</code></td>
+<td>Decides the <a href="#xournal-dependency">Xournal++ dependency</a> design</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without <code>torch</code> and that <code>torch</code> is not pulled into the binary</td>
+<td>Answers open question 2; the old PoC used <code>htr_pipeline</code></td>
+</tr>
+<tr>
+<td>1c</td>
+<td>PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox</td>
+<td>Lowest priority; failure means "native install required" or a Flatpak-specific path</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Write PoC results into this ADR and mark it Accepted</td>
+<td>Gate for 3 onwards</td>
+</tr>
+<tr>
+<td>2b</td>
+<td>Single entry point <code>xournalpp_htr</code> with subcommands <code>run</code> (from <code>run_htr.py</code>), <code>setup</code> incl. <code>--remove</code> (from <code>configure.py</code>) and <code>doctor</code></td>
+<td>Before 3, so the CLI changes land in the new structure</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>--input-pdf</code> option and plugin uses <code>app.export</code> (or, if PoC 1a fails, the fallback: <code>--xournalpp</code> option and <code>xournalpp_executable</code> in <code>config.lua</code>), slim user dependency set; confirm the demo still works</td>
+<td>Also pass <code>_M.pipeline</code> from <code>config.lua</code> as <code>-p</code> (today <code>main.lua</code> ignores it, so users cannot select a pipeline)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CI workflow (Linux): build, smoke test, <code>luac -p</code>, run artifact; logic in <code>make</code> targets runnable locally; fixture PDF added to <code>xournalpp_htr_examples</code></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>install.sh</code>: download, checksum, unpack, call <code>xournalpp_htr setup</code>, <code>--uninstall</code>, <code>--plugin-dir</code>, <code>--from-zip</code>; install test in CI</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Release jobs: monthly cron + manual button (CalVer), <code>nightly</code> pre-release, checksums, version + SHA embedded in the binary (<code>--version</code>)</td>
+<td>Quality gate follows in WP 9</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Docs: install, update, uninstall commands in <code>installation_user.md</code></td>
+<td>Last for Linux</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Windows build + <code>install.ps1</code></td>
+<td>After Linux is stable</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>xournalpp_htr benchmark</code> subcommand (from <code>scripts/run_benchmark.py</code>) and the quality gate built on it</td>
+<td>Last; releases until then ship without the gate</td>
+</tr>
+</tbody>
+</table>
+<p>The PoCs (1a–1c) come before the CI and installer work because each could
+change the design; each takes hours, not days. The CalVer and <code>nightly</code>
+workflows need no PoC: they are standard GitHub Actions with nothing
+uncertain to test first.</p>
+<p>Each row becomes one GitHub issue in the Installation milestone, titled
+<code>[ADR009-WP&lt;n&gt;] &lt;title&gt;</code> (e.g. <code>[ADR009-WP1a] PoC: render the PDF via
+app.export</code>). Existing
+issues in the milestone predate this ADR; where one still fits it is reused,
+otherwise it is closed:</p>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#66 Define installation modes and code splitting</td>
+<td>Close (with this ADR)</td>
+<td>Modes decided in <a href="#decision">Decision</a> item 5</td>
+</tr>
+<tr>
+<td>#67 Assess PyInstaller compatibility with mode split</td>
+<td>Close</td>
+<td>Replaced by PoC 1b, which tests the new pipeline instead</td>
+</tr>
+<tr>
+<td>#68 Add plugin entry point install script</td>
+<td>Close</td>
+<td>Replaced by WP 2b + 5 (<code>install.sh</code> calls <code>setup</code>, which installs the plugin)</td>
+</tr>
+<tr>
+<td>#69 Add HTR entry point run script</td>
+<td>Close</td>
+<td>Replaced by WP 2b (<code>xournalpp_htr run</code>)</td>
+</tr>
+<tr>
+<td>#125 Replace <code>htr_pipeline</code> with local implementation</td>
+<td>Keep</td>
+<td>Is WP 0</td>
+</tr>
+<tr>
+<td>#147 Add curl installation line to docs</td>
+<td>Keep</td>
+<td>Is WP 7; its note (put it at the start of the docs) still applies</td>
+</tr>
+<tr>
+<td>#180 Plan distribution via prebuilt binary and curl installer</td>
+<td>Keep</td>
+<td>This ADR; closes with WP 2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="consequences">Consequences</h2>
+<h3 id="pros">Pros</h3>
+<ul>
+<li>One command for users; no Python, uv, git or Dropbox download.</li>
+<li>Plugin and binary are versioned together and always in sync.</li>
+<li>Every push yields testable artifacts; releases are automatic (monthly,
+  only if something changed) with a manual override.</li>
+</ul>
+<h3 id="cons">Cons</h3>
+<ul>
+<li>Binary size (bundled libs) and per-OS build maintenance.</li>
+<li>The first run of each pipeline needs internet access to download its models.</li>
+<li><code>curl | bash</code> requires trust; mitigated by version pinning, checksums and a
+  short readable script.</li>
+</ul>
+<h2 id="open-questions">Open questions</h2>
+<ol>
+<li>~~<strong>Models</strong>: bundle or download?~~ <strong>Decided: download on first use</strong>
+   (see <a href="#decision">Decision</a> item 1). Pipelines already fetch their models
+   from the HF Hub and cache them (<code>inference_models.py</code>); this keeps the zip
+   small and lets users pick any pipeline in the binary. Pipelines that cannot
+   run in the binary are removed (WP 0b).</li>
+<li><strong>Dependencies</strong>: the default pipeline should run without <code>torch</code> (ONNX /
+   numpy only), which keeps the binary small. To be verified in PoC 1b.</li>
+<li><strong>Flatpak/snap Xournal++</strong>: can the plugin execute a binary outside the
+   sandbox? Answered by PoC 1c.</li>
+<li><strong>Xournal++ dependency</strong>: does <code>app.export</code> replace the <code>xournalpp -p</code>
+   call, or is the configured-path fallback needed? Answered by PoC 1a, see
+   <a href="#xournal-dependency">Xournal++ dependency</a>.</li>
+</ol>
+<h2 id="alternatives">Alternatives</h2>
+<ul>
+<li><strong><code>pip</code>/<code>pipx install</code></strong>: requires Python (and a matching version) on the
+  user's machine, which is exactly the burden this ADR removes.</li>
+<li><strong>Single-file PyInstaller binary</strong> (<code>--onefile</code>): one file instead of a
+  folder, but it is a self-extracting archive. Every launch first unpacks all
+  bundled libraries (hundreds of MB) to a temporary folder and deletes them on
+  exit, which adds seconds to every <code>Ctrl+F1</code>. One-dir mode unpacks once at
+  install time.</li>
+<li><strong>Native packages (deb, AppImage, MSI)</strong>: better UX per platform but much
+  more maintenance. Revisit if the curl installer proves insufficient.</li>
+<li><strong>Docker</strong>: wrong fit for a desktop plugin calling a local binary.</li>
+</ul>
+
+
+
+
+
+
+
+  
+    
+  
+  
+    
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 09:50:39 GMT">December 5, 2026</span>
+  </span>
+
+    
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Created">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 11:06:26 GMT">November 23, 2026</span>
+  </span>
+
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": [], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
