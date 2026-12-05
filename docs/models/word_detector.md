@@ -47,19 +47,6 @@ cd xournalpp_htr
 bash INSTALL_LINUX.sh
 ```
 
-The install script downloads the HTRPipeline models via `wget` from Dropbox.
-If this fails (e.g. corporate proxy blocking SSL), download `models.zip` on
-another machine and copy it into
-`external/htr_pipeline/HTRPipeline/htr_pipeline/models/`, then `unzip -o models.zip`.
-After that, copy the ONNX/JSON files into the venv:
-
-```bash
-mkdir -p .venv/lib/python3.11/site-packages/htr_pipeline/models/
-cp external/htr_pipeline/HTRPipeline/htr_pipeline/models/*.onnx \
-   external/htr_pipeline/HTRPipeline/htr_pipeline/models/*.json \
-   .venv/lib/python3.11/site-packages/htr_pipeline/models/
-```
-
 ### 2. Install the training extra (with CUDA PyTorch)
 
 ```bash

@@ -48,7 +48,7 @@ Despite not being perfect, the main take away is that the performance is surpris
 
 **The performance is sufficiently good to be useful for the Xournal++ user base.**
 
-Feel free to play around with the demo yourself using [this code](https://github.com/PellelNitram/xournalpp_htr/blob/master/scripts/demo_concept_1.sh) after [installing this project](installation_user.md). The "concept 1" is also what is currently used in the plugin and shown in the [90 seconds demo](https://www.youtube.com/watch?v=boXm7lPFSRQ).
+The "concept 1" is what is shown in the [90 seconds demo](https://www.youtube.com/watch?v=boXm7lPFSRQ). It was the default pipeline (`2024-07-18_htr_pipeline`) until our own models replaced it (#125).
 
 Next steps to improve the performance of the handwritten text recognition even further could be:
 
@@ -71,7 +71,7 @@ uv run python scripts/run_benchmark.py
 To benchmark a specific pipeline or change the output format:
 
 ```bash
-uv run python scripts/run_benchmark.py --pipeline 2024-07-18_htr_pipeline
+uv run python scripts/run_benchmark.py --pipeline 2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab
 uv run python scripts/run_benchmark.py --pipeline 2026-06-07_htr_pipeline_native
 uv run python scripts/run_benchmark.py --format json
 ```

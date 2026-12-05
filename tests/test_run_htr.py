@@ -55,7 +55,7 @@ def test_main(get_path_to_minimal_test_data: Path, tmp_path: Path) -> None:
     args = {
         "input_file": get_path_to_minimal_test_data,
         "output_file": tmp_path / Path("test_main.pdf"),
-        "pipeline": "2024-07-18_htr_pipeline",  # TODO: Add a `dummy` to test pipeline w/o ML part
+        "pipeline": "2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab",  # TODO: Add a `dummy` to test pipeline w/o ML part
         "prediction_image_dir": None,
         "show_predictions": False,
         "small_text": False,

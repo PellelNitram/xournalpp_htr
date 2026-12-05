@@ -18,7 +18,7 @@ def parse_arguments(cli_string: None | str = None):
         "--pipeline",
         type=str,
         required=False,
-        default="2024-07-18_htr_pipeline",
+        default="2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab",
         help="The pipeline to benchmark.",
     )
     parser.add_argument(

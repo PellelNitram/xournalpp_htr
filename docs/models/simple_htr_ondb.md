@@ -221,9 +221,10 @@ Benchmark (211 ground-truth words, same YOLO detector throughout, so precision
 **This is not the default model.** It is better on every metric, but the
 difference is within what 169 matched words can resolve: with beam search the
 word accuracy gain is +5.3 points (95% bootstrap interval −0.6 to +11.8,
-McNemar p = 0.14) and the CER gain 1.3 points (interval −2.3 to +4.8). The
-default pipeline stays `2026-10-05_yolo_detector_beam_vocab` until the result is
-replicated (see [Outlook](#outlook)). The pipelines are permanent, so the
+McNemar p = 0.14) and the CER gain 1.3 points (interval −2.3 to +4.8). At the time, the
+pipeline of record stayed `2026-10-05_yolo_detector_beam_vocab` until the result was
+replicated (see [Outlook](#outlook)). Since #125 the default is
+`2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab`. The pipelines are permanent, so the
 comparison can be repeated at any time.
 
 ## Experiments

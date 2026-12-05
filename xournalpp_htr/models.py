@@ -9,7 +9,6 @@ from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
-from htr_pipeline import DetectorConfig, LineClusteringConfig, read_page
 from tqdm import tqdm
 
 from xournalpp_htr.documents import StrokesDocument
@@ -148,69 +147,7 @@ def compute_predictions(
     """
     predictions: dict[PageIndex, list[WordPrediction]] = {}
 
-    if pipeline_name == "2024-07-18_htr_pipeline":
-        RENDER_DPI = 150
-        nr_pages = len(document.pages)
-
-        for page_index in tqdm(range(nr_pages), desc="Recognition"):
-            with tempfile.NamedTemporaryFile(
-                dir="/tmp",
-                delete=False,
-                prefix=f"xournalpp_htr__page{page_index}__",
-                suffix=".jpg",
-            ) as tmpfile:
-                TMP_FILE = Path(tmpfile.name)
-
-                written_file = document.save_page_as_image(
-                    page_index, TMP_FILE, True, dpi=RENDER_DPI
-                )
-
-                # Confirm that page is not empty
-                # (This is not ideal as it'd be better if the `read_page`
-                # function below could handle empty pages gracefully but that
-                # function is part of an external package (at least for
-                # now) so that I cannot alter it for now.)
-                if (
-                    len(document.pages[page_index].layers) == 0
-                    or len(document.pages[page_index].layers[0].strokes) == 0
-                ):
-                    print(f"Page {page_index} is empty. Skipping HTR.")
-                    predictions[page_index] = []
-                    continue
-
-                # ======
-                # Do HTR
-                # ======
-
-                # read image
-                img = cv2.imread(str(written_file), cv2.IMREAD_GRAYSCALE)
-
-                # detect and read text
-                detector_scale = 0.4
-                margin = 5
-                read_lines = read_page(
-                    img,
-                    DetectorConfig(scale=detector_scale, margin=margin),
-                    line_clustering_config=LineClusteringConfig(min_words_per_line=2),
-                )
-
-                # Convert bounding boxes from render pixels to document units.
-                coord_scale = document.DPI / RENDER_DPI
-                predictions_page = []
-                for line in read_lines:
-                    for word in line:
-                        predictions_page.append(
-                            WordPrediction(
-                                text=word.text,
-                                xmin=word.aabb.xmin * coord_scale,
-                                xmax=word.aabb.xmax * coord_scale,
-                                ymin=word.aabb.ymin * coord_scale,
-                                ymax=word.aabb.ymax * coord_scale,
-                            )
-                        )
-                predictions[page_index] = predictions_page
-
-    elif pipeline_name == "2026-06-07_htr_pipeline_native":
+    if pipeline_name == "2026-06-07_htr_pipeline_native":
         RENDER_DPI = 150
         nr_pages = len(document.pages)
 

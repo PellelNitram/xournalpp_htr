@@ -15,13 +15,12 @@ This script also installs the plugin as explained in the last point of the cross
 If you want to install the plugin manually, then execute the following commands:
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install [HTRPipelines](https://github.com/githubharald/HTRPipeline) package into `external/htr_pipeline/HTRPipeline` (see `INSTALL_LINUX.sh` for the exact steps).
-3. Install all dependencies with `uv sync`.
-4. Run the configuration script with `uv run xournalpp-htr-configure`.
-5. Install pre-commit hooks with: `uv run pre-commit install`.
-6. Copy `plugin/` folder content to `${XOURNAL_CONFIG_PATH}/plugins/xournalpp_htr/` with `${XOURNAL_CONFIG_PATH}` being the configuration path of Xournal++, see Xournal++ manual [here](https://xournalpp.github.io/guide/file-locations/).
-7. Edit `config.lua`, setting `_M.python_executable` to the uv-managed Python executable and `_M.xournalpp_htr_path` to the absolute path of this repo. See the example config for details in `plugin/config.lua`.
-8. Ensure Xournal++ is on your `PATH`. See [here](https://xournalpp.github.io/guide/file-locations/) for the binary location.
+2. Install all dependencies with `uv sync`.
+3. Run the configuration script with `uv run xournalpp-htr-configure`.
+4. Install pre-commit hooks with: `uv run pre-commit install`.
+5. Copy `plugin/` folder content to `${XOURNAL_CONFIG_PATH}/plugins/xournalpp_htr/` with `${XOURNAL_CONFIG_PATH}` being the configuration path of Xournal++, see Xournal++ manual [here](https://xournalpp.github.io/guide/file-locations/).
+6. Edit `config.lua`, setting `_M.python_executable` to the uv-managed Python executable and `_M.xournalpp_htr_path` to the absolute path of this repo. See the example config for details in `plugin/config.lua`.
+7. Ensure Xournal++ is on your `PATH`. See [here](https://xournalpp.github.io/guide/file-locations/) for the binary location.
 
 ## After installation
 

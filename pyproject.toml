@@ -16,8 +16,6 @@ dependencies = [
     "pre-commit",
     "pandas",
     "gitpython",
-    "htr-pipeline",
-    "setuptools<80",  # required by htr-pipeline (pkg_resources); removed in setuptools 80+
     "testcontainers>=4.14.1",
     "huggingface-hub",
     "scikit-learn",
@@ -129,7 +127,6 @@ docs = [
 ]
 
 [tool.uv.sources]
-htr-pipeline = { path = "external/htr_pipeline/HTRPipeline" }
 torch = { index = "pytorch-cu128" }
 torchvision = { index = "pytorch-cu128" }
 

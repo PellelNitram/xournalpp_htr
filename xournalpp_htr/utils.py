@@ -80,7 +80,7 @@ def parse_arguments(cli_string: None | str = None):
         "--pipeline",
         type=str,
         required=False,
-        default="2024-07-18_htr_pipeline",
+        default="2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab",
         help="The pipeline to use for handwriting recognition.",
     )  # TODO: Introduce dummy pipeline called "test_lua_to_python"; TODO: Register pipelines somehow to allow choice keyword here; also add "none"; default to latest pipeline
     parser.add_argument(
