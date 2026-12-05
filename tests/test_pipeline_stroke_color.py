@@ -15,7 +15,6 @@ from xournalpp_htr import models
 from xournalpp_htr.documents import Document, StrokesDocument
 
 PIPELINES = [
-    "2024-07-18_htr_pipeline",
     "2026-06-07_htr_pipeline_native",
     "2026-09-02_yolo_detector",
     "2026-09-17_rf_detr_detector",
@@ -55,7 +54,6 @@ def test_pipeline_renders_pale_strokes_as_black(pipeline_name, monkeypatch):
     for name in MODEL_CLASSES:
         monkeypatch.setattr(models, name, MagicMock())
     models.LFM3VLModel.rnote_scale.return_value = 1.0  # a number, not a mock
-    monkeypatch.setattr(models, "read_page", lambda *args, **kwargs: [])
 
     renders = []
     original = Document.save_page_as_image
