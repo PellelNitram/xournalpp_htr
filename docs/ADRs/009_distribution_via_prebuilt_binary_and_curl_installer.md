@@ -62,7 +62,7 @@ command with subcommands:
 |---|---|---|
 | `xournalpp_htr run -if <xopp> -of <pdf> [-p <pipeline>] [--input-pdf <pdf>]` | Produce the searchable PDF; what the plugin calls. `--xournalpp <command>` only if the [fallback](#xournal-dependency) is needed | `run_htr.py` |
 | `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging. `setup --remove` deletes the plugin folder again (used by `--uninstall`) | `xournalpp-htr-configure` |
-| `xournalpp_htr doctor` | Health check: binary version, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
+| `xournalpp_htr doctor` | Health check: binary version and commit SHA, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
 
 `setup` and `doctor` share the detection code. New subcommands can be added
 later without new entry points; `benchmark` is planned as WP 9.
@@ -174,6 +174,15 @@ pass.
   development only.
 - **Version computation**: find the latest `YYYY.MM.*` tag; same month →
   bump PATCH, new month → `YYYY.MM.0`. Cron and button share this logic.
+- **Tracing a release back to its code**: a GitHub Release is always bound to
+  a git tag. The release job creates the tag `2026.12.0` on the exact commit
+  it built, so `git checkout 2026.12.0` restores that code.
+- **Version inside the binary**: before PyInstaller runs, the build writes the
+  version and commit SHA into `xournalpp_htr/_version.py` (or `hatch-vcs`
+  derives it from the git tag). `xournalpp_htr --version` and `doctor` print
+  e.g. `2026.12.0 (a1b2c3d)`, so bug reports name the exact build. For
+  `nightly`, whose tag moves on every push, this SHA (also in the release
+  notes) is the only stable link to the code.
 
 ### The `nightly` pre-release
 
@@ -407,7 +416,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 3 | `--input-pdf` option and plugin uses `app.export` (or, if PoC 1a fails, the fallback: `--xournalpp` option and `xournalpp_executable` in `config.lua`), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
 | 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`, `--from-zip`; install test in CI | |
-| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums | Quality gate follows in WP 9 |
+| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, version + SHA embedded in the binary (`--version`) | Quality gate follows in WP 9 |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
 | 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) and the quality gate built on it | Last; releases until then ship without the gate |
