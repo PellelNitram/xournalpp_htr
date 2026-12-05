@@ -337,6 +337,17 @@ printed for manual removal):
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash -s -- --uninstall
 ```
 
+**Windows** (from WP 8): `curl | bash` does not work there (no `bash`; under
+WSL it would install the Linux build, which the Windows Xournal++ cannot use).
+The PowerShell equivalent, also used for updates:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1 | iex"
+```
+
+`irm` downloads the script and `iex` runs it. The uninstall syntax for
+`install.ps1` is settled in WP 8.
+
 Prerequisite: Xournal++ ≥ 1.2 is installed, see below.
 
 ## Xournal++ dependency
