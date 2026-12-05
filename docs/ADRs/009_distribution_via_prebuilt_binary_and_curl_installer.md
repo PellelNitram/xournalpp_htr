@@ -426,7 +426,9 @@ change the design; each takes hours, not days. The CalVer and `nightly`
 workflows need no PoC: they are standard GitHub Actions with nothing
 uncertain to test first.
 
-Each row becomes one GitHub issue in the Installation milestone. Existing
+Each row becomes one GitHub issue in the Installation milestone, titled
+`[ADR009-WP<n>] <title>` (e.g. `[ADR009-WP1a] PoC: render the PDF via
+app.export`). Existing
 issues in the milestone predate this ADR; where one still fits it is reused,
 otherwise it is closed:
 
