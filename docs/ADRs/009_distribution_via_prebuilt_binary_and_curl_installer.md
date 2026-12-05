@@ -393,7 +393,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 1c | PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox | Lowest priority; failure means "native install required" or a Flatpak-specific path |
 | 2 | Write PoC results into this ADR and mark it Accepted | Gate for 3 onwards |
 | 2b | Single entry point `xournalpp_htr` with subcommands `run` (from `run_htr.py`), `setup` incl. `--remove` (from `configure.py`) and `doctor` | Before 3, so the CLI changes land in the new structure |
-| 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
+| 3 | `--input-pdf` option and plugin uses `app.export` (or, if PoC 1a fails, the fallback: `--xournalpp` option and `xournalpp_executable` in `config.lua`), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
 | 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`, `--from-zip`; install test in CI | |
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums | Quality gate follows in WP 9 |
