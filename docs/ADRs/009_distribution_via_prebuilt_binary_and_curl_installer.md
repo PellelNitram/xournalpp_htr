@@ -64,8 +64,8 @@ command with subcommands:
 | `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging. `setup --remove` deletes the plugin folder again (used by `--uninstall`) | `xournalpp-htr-configure` |
 | `xournalpp_htr doctor` | Health check: binary version, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
 
-`setup` and `doctor` share the detection code. New subcommands (e.g. a
-`benchmark`) can be added later without new entry points.
+`setup` and `doctor` share the detection code. New subcommands can be added
+later without new entry points; `benchmark` is planned as WP 9.
 
 ### Release contents
 
@@ -399,6 +399,7 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
+| 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) | Last |
 
 The PoCs (1a–1c) come before the CI and installer work because each could
 change the design; each takes hours, not days. The CalVer and `nightly`
