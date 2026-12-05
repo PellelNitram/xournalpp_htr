@@ -26,8 +26,9 @@ in-house implementation. Both components have now been internalized: the WordDet
 (see [explanation of model](https://lellep.xyz/blog/worddetectornet-visually-explained.html),
 [code](https://github.com/PellelNitram/xournalpp_htr/tree/master/xournalpp_htr/training/WordDetectorNN) and
 [demo](https://huggingface.co/spaces/PellelNitram/xournalpp_htr_WordDetectorNN)) and SimpleHTR, which
-are wired together into the `2026-06-07_htr_pipeline_native` (issue #121). Fully removing the `htr_pipeline`
-dependency is tracked in #125. This transition away from `htr_pipeline` will not be backward compatible.
+are wired together into the `2026-06-07_htr_pipeline_native` (issue #121). The `htr_pipeline`
+dependency was removed in #125; the default pipeline is now
+`2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab`.
 
 ## Roadmap as of *2025-05-03*
 
