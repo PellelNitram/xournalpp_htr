@@ -1,7 +1,7 @@
 # ADR 009 – Distribute via Prebuilt Binary and `curl | bash` Installer
 
 - Date: 2026-11-23
-- Status: Proposed (draft for review)
+- Status: Proposed
 - PRD: None
 - Drivers: Martin Lellep ([@PellelNitram](https://github.com/PellelNitram/))
 - Deciders: Martin Lellep ([@PellelNitram](https://github.com/PellelNitram/))
