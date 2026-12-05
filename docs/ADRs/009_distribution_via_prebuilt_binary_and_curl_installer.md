@@ -272,7 +272,7 @@ Each check runs on every OS of the matrix:
 | Smoke test (fixture above) | Binary does not start, missing libs or models, broken CLI | Every build |
 | Install test: `install.sh --from-zip` (later `install.ps1`) on the clean runner, check plugin files, `config.lua` and binary path, run `xournalpp_htr doctor`, then `--uninstall` | Broken installer or `setup`, wrong paths | Every build |
 | `luac -p` on the plugin | Lua syntax errors | Every build |
-| Quality gate: see below | Silent accuracy regressions | Release workflow (and `nightly`) |
+| Quality gate: see below (from WP 9) | Silent accuracy regressions | Release workflow (and `nightly`) |
 
 **Quality gate.** The benchmark dataset `xournalpp_htr_benchmark` will grow,
 and a lower score on a larger dataset is not a regression. The gate therefore
@@ -396,10 +396,10 @@ _M.xournalpp_executable = "xournalpp"                                     -- nat
 | 3 | `--input-pdf` option, plugin uses `app.export` (or the fallback), slim user dependency set; confirm the demo still works | Also pass `_M.pipeline` from `config.lua` as `-p` (today `main.lua` ignores it, so users cannot select a pipeline) |
 | 4 | CI workflow (Linux): build, smoke test, `luac -p`, run artifact; logic in `make` targets runnable locally; fixture PDF added to `xournalpp_htr_examples` | |
 | 5 | `install.sh`: download, checksum, unpack, call `xournalpp_htr setup`, `--uninstall`, `--plugin-dir`, `--from-zip`; install test in CI | |
-| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, quality gate | |
+| 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums | Quality gate follows in WP 9 |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
-| 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) | Last |
+| 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) and the quality gate built on it | Last; releases until then ship without the gate |
 
 The PoCs (1a–1c) come before the CI and installer work because each could
 change the design; each takes hours, not days. The CalVer and `nightly`
