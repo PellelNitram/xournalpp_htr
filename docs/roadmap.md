@@ -20,8 +20,8 @@ this setup will likely become the preferred installation method in the future.
     * A crowdsourced benchmark dataset, compiled from donated [demo](https://huggingface.co/spaces/PellelNitram/xournalpp_htr) input data.
     * An end-to-end evaluation metric to assess both text detection and transcription quality.
 
-Additionally, we currently rely on a third-party library called `htr_pipeline` for model delivery.
-While effective, it complicates installation and model management. We plan to replace it with an
+Additionally, we relied on a third-party library called `htr_pipeline` for model delivery.
+While effective, it complicated installation and model management, so we replaced it with an
 in-house implementation. Both components have now been internalized: the WordDetectorNet
 (see [explanation of model](https://lellep.xyz/blog/worddetectornet-visually-explained.html),
 [code](https://github.com/PellelNitram/xournalpp_htr/tree/master/xournalpp_htr/training/WordDetectorNN) and
