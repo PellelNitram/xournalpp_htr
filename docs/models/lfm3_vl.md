@@ -1,5 +1,7 @@
 # LFM3-VL-2B
 
+> **Removed.** The LFM3-VL pipelines were removed in issue #182: they need a separate `llama-server` and cannot run in the prebuilt binary ([ADR 009](../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)). The experiment stays documented here; the code is in the git history up to commit `e6efa08`, for example `git show e6efa08:xournalpp_htr/inference_models.py`. The setup below describes that revision.
+
 Liquid AI's pretrained vision-language model
 [LFM3-VL-2B](https://huggingface.co/LiquidAI/LFM3-VL-2B), tried as handwriting
 recogniser and as a page reader (issue #171). Inspired by

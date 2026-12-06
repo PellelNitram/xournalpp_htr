@@ -22,17 +22,16 @@ model.
   strokes rendered like Xournal++ pages, alone and combined with IAM-DB.
 - [OnlineHTR](online_htr.md) — stroke-based BiLSTM-CTC recogniser on `(dx, dy, n)`
   features (port of [OnlineHTR](https://github.com/PellelNitram/OnlineHTR)),
-  trained on IAM-OnDB lines and words.
+  trained on IAM-OnDB lines and words; training only, its pipelines were removed.
 - [TrOCR](trocr.md) — Microsoft's pretrained word-level text recognition,
-  evaluated against SimpleHTR; optional, runs through `transformers`
-  (exception to ADR 006).
+  evaluated against SimpleHTR; removed, as it cannot run in the binary.
 - [PP-OCRv5](pp_ocrv5.md) — PaddlePaddle's pretrained text recognition and
-  detection, run as ONNX through `rapidocr`; optional (exception to ADR 006).
+  detection, run as ONNX through `rapidocr`; removed, as it cannot run in the binary.
 - [LFM3-VL-2B](lfm3_vl.md) — Liquid AI's pretrained vision-language model, as
-  word recogniser and page reader through a `llama-server`; optional and
-  experimental (exception to ADR 006).
+  word recogniser and page reader through a `llama-server`; removed, as it
+  cannot run in the binary.
 - [Indra](indra.md) — Datalab's pretrained whole-page reader (line detection and
-  recognition), run as ONNX through `indra-ocr`; optional (exception to ADR 006).
+  recognition), run as ONNX through `indra-ocr`; removed, as it cannot run in the binary.
 
 New models added in the future should follow the same structure: a page under
 `docs/models/<model_name>.md` linked from this index and from the `Models`

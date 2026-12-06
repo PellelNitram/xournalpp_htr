@@ -1,5 +1,7 @@
 # TrOCR
 
+> **Removed.** The TrOCR pipelines and the `trocr` extra were removed in issue #182: they need `torch` and `transformers` and cannot run in the prebuilt binary ([ADR 009](../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)). The experiment stays documented here; the code is in the git history up to commit `e6efa08`, for example `git show e6efa08:xournalpp_htr/inference_models.py`. The setup below describes that revision.
+
 Word-level text recognition with Microsoft's pretrained
 [TrOCR](https://huggingface.co/docs/transformers/en/model_doc/trocr), tried as
 an alternative to [SimpleHTR](simple_htr.md) (issue #156). We use the
