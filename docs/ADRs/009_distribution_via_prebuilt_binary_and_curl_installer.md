@@ -382,7 +382,9 @@ xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.p
   `xournalpp_htr_examples`, so CI needs no Xournal++.
 - Needs a new `--input-pdf` option; without it the CLI keeps calling
   `xournalpp` as today (developer mode, scripts).
-- To verify in a POC: `app.export` produces the same PDF as `xournalpp -p`.
+- Verified in [PoC 1a](../PoCs/render_pdf_via_app_export_in_plugin.md): `app.export`
+  produces the same PDF as `xournalpp -p` (Xournal++ 1.3.7 and 1.3.8), so the
+  fallback below is not needed for this.
 - **Demo**: the HF Space demo (`scripts/demo.py`) does not use the CLI or the
   plugin. It calls `utils.export_to_pdf_with_xournalpp` directly, with
   Xournal++ installed in its Docker image. That function stays, so the demo is
@@ -470,8 +472,9 @@ otherwise it is closed:
 3. **Flatpak/snap Xournal++**: can the plugin execute a binary outside the
    sandbox? Answered by PoC 1c.
 4. **Xournal++ dependency**: does `app.export` replace the `xournalpp -p`
-   call, or is the configured-path fallback needed? Answered by PoC 1a, see
-   [Xournal++ dependency](#xournal-dependency).
+   call, or is the configured-path fallback needed? Answered by PoC 1a: it
+   replaces it, see the [PoC](../PoCs/render_pdf_via_app_export_in_plugin.md)
+   and [Xournal++ dependency](#xournal-dependency).
 
 ## Alternatives
 
