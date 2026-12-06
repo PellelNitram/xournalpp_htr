@@ -19,30 +19,17 @@ PIPELINES = [
     "2026-09-02_yolo_detector",
     "2026-09-17_rf_detr_detector",
     "2026-10-05_yolo_detector_beam_vocab",
-    "2026-10-05_yolo_detector_trocr",
-    "2026-10-05_yolo_detector_trocr_large",
-    "2026-10-09_yolo_detector_trocr_large_strip_punct",
-    "2026-10-09_yolo_detector_ppocrv5",
-    "2026-10-09_ppocrv5_det_rec",
     "2026-10-17_yolo_detector_simple_htr_ondb",
     "2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab",
     "2026-11-03_online_word_detector_hub_simple_htr_ondb",
     "2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab",
-    "2026-11-09_yolo_detector_lfm3_vl",
-    "2026-11-21_rnote_lfm3_vl",
-    "2026-11-21_indra_page",
 ]
 
 MODEL_CLASSES = [
-    "IndraModel",
-    "LFM3VLModel",
     "OnlineWordDetectorModel",
-    "PPOCRv5Model",
     "RFDETRWordDetectorModel",
     "SimpleHTRModel",
     "SimpleHTROnDBModel",
-    "TrOCRLargeModel",
-    "TrOCRModel",
     "WordDetectorModel",
     "YOLOWordDetectorModel",
 ]
@@ -53,7 +40,6 @@ def test_pipeline_renders_pale_strokes_as_black(pipeline_name, monkeypatch):
     # No model weights needed: only the page render is of interest here.
     for name in MODEL_CLASSES:
         monkeypatch.setattr(models, name, MagicMock())
-    models.LFM3VLModel.rnote_scale.return_value = 1.0  # a number, not a mock
 
     renders = []
     original = Document.save_page_as_image

@@ -1,5 +1,7 @@
 # Indra
 
+> **Removed.** The Indra pipeline and the `indra` extra were removed in issue #182: they need `indra-ocr`, which is not a base dependency, so they cannot run in the prebuilt binary ([ADR 009](../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)). The experiment stays documented here; the code is in the git history up to commit `e6efa08`, for example `git show e6efa08:xournalpp_htr/inference_models.py`. The setup below describes that revision.
+
 Datalab's pretrained [Indra OCR](https://github.com/datalab-to/indra)
 ([weights](https://huggingface.co/datalab-to/indra-ocr)), tried as a page
 reader (issue #166). It finds the text lines of a page and reads them, run as

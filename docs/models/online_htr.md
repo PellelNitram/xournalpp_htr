@@ -1,5 +1,7 @@
 # OnlineHTR
 
+> **Removed.** The OnlineHTR pipelines (`2026-11-22_online_word_detector_online_htr`, `..._beam_vocab`) were removed in issue #182: they needed a local model export (`ONLINE_HTR_MODEL_DIR`) and cannot run in the prebuilt binary ([ADR 009](../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)). The training code under `xournalpp_htr/training/online_htr/` stays. The inference code and pipelines are in the git history up to commit `e6efa08`, for example `git show e6efa08:xournalpp_htr/inference_models.py`.
+
 Stroke-based word and line recognition: a bidirectional LSTM with CTC loss
 after [Carbune et al. (2020)](https://doi.org/10.1007/s10032-020-00350-4),
 ported from [OnlineHTR](https://github.com/PellelNitram/OnlineHTR) into plain

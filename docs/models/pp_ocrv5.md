@@ -1,5 +1,7 @@
 # PP-OCRv5
 
+> **Removed.** The PP-OCRv5 pipelines and the `ppocr` extra were removed in issue #182: they need `rapidocr`, which is not a base dependency, so they cannot run in the prebuilt binary ([ADR 009](../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)). The experiment stays documented here; the code is in the git history up to commit `e6efa08`, for example `git show e6efa08:xournalpp_htr/inference_models.py`. The setup below describes that revision.
+
 PaddlePaddle's pretrained
 [PP-OCRv5](https://github.com/PaddlePaddle/PaddleOCR) text recognition and
 detection, tried as an alternative to [SimpleHTR](simple_htr.md) and

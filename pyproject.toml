@@ -86,28 +86,6 @@ training-word-detector-rf-detr = [
     "hydra-core",
     "onnx",
 ]
-# Inference-only exception to ADR 006: TrOCR runs through `transformers`
-# instead of an ONNX export while we measure whether it beats SimpleHTR
-# (issue #156, see docs/models/trocr.md). Only the `*_trocr*` pipelines need it.
-trocr = [
-    "torch",
-    # 5.x needed a tokenizer workaround (TrOCRModel.from_pretrained); upgrade
-    # to a new major version deliberately.
-    "transformers>=5.17,<6",
-]
-# Inference-only exception to ADR 006: PP-OCRv5 runs as ONNX through `rapidocr`,
-# which downloads the weights itself (issue #157, see docs/models/pp_ocrv5.md).
-# Only the `*_ppocrv5*` pipelines need it.
-ppocr = [
-    "rapidocr>=3.10,<4",
-]
-# Inference-only exception to ADR 006: Indra runs as ONNX through `indra-ocr`,
-# which downloads the weights itself (issue #166, see docs/models/indra.md). It
-# calls the package's engine, not its public API, so the version is pinned.
-# Only the `*_indra_*` pipelines need it.
-indra = [
-    "indra-ocr>=1.1.2,<1.2",
-]
 dev = [
     "jupyter",
 ]
