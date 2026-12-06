@@ -93,6 +93,10 @@ executable that extracts itself to a temporary folder on every launch, which
 is slower and more often flagged by Windows antivirus. Since the release is a
 zip installed by a script anyway, the folder costs nothing, so we use one-dir.
 
+PoC 1b built and ran such a bundle on a clean Ubuntu 22.04 and 20.04 container;
+see the [results](../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline.md)
+for size, startup time and the build settings it needs (e.g. `tkinter` excluded).
+
 ### What `install.sh` does
 
 `install.sh` is kept thin: it only fetches the binary, and all configuration
@@ -468,7 +472,10 @@ otherwise it is closed:
    small and lets users pick any pipeline in the binary. Pipelines that cannot
    run in the binary are removed (WP 0b).
 2. **Dependencies**: the default pipeline should run without `torch` (ONNX /
-   numpy only), which keeps the binary small. To be verified in PoC 1b.
+   numpy only), which keeps the binary small. Verified in
+   [PoC 1b](../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline.md):
+   `torch` is not bundled; the one-dir binary is 542 MB unpacked, 235 MB as
+   `tar.gz`, so "small" needs slimming work in WP 3.
 3. **Flatpak/snap Xournal++**: can the plugin execute a binary outside the
    sandbox? Answered by PoC 1c.
 4. **Xournal++ dependency**: does `app.export` replace the `xournalpp -p`
