@@ -106,6 +106,9 @@ lives in `xournalpp_htr setup` (same split as
 1. Detect OS and architecture; pick the matching zip.
 2. Download zip and checksum from the release, verify SHA256.
 3. Unpack to `~/.local/share/xournalpp-htr/<version>/`, symlink `current`.
+   (Snap Xournal++ cannot execute from this hidden folder; see
+   [PoC 1c](../PoCs/flatpak_and_snap_xournalpp_calling_the_binary.md) for what
+   `setup` has to do for snap.)
 4. Run `xournalpp_htr setup` (finds the plugin directory, copies the plugin,
    writes `config.lua`; see [Command-line interface](#command-line-interface)).
 5. Print a success message and the shortcut (`Ctrl+F1`).
@@ -477,7 +480,10 @@ otherwise it is closed:
    `torch` is not bundled; the one-dir binary is 542 MB unpacked, 235 MB as
    `tar.gz`, so "small" needs slimming work in WP 3.
 3. **Flatpak/snap Xournal++**: can the plugin execute a binary outside the
-   sandbox? Answered by PoC 1c.
+   sandbox? Answered by [PoC 1c](../PoCs/flatpak_and_snap_xournalpp_calling_the_binary.md):
+   yes for both. Snap cannot execute from `~/.local/share/` (hidden folder), so
+   `setup` must place the binary elsewhere for snap; Flatpak has no network by
+   default, so `setup` pre-downloads the models or the user grants the network.
 4. **Xournal++ dependency**: does `app.export` replace the `xournalpp -p`
    call, or is the configured-path fallback needed? Answered by PoC 1a: it
    replaces it, see the [PoC](../PoCs/render_pdf_via_app_export_in_plugin.md)
