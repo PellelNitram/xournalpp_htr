@@ -41,6 +41,7 @@ nav:
       - 009 Distribution via prebuilt binary and curl installer: 'ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md'
     - PoCs:
       - Simplify Installation with single file executable: 'PoCs/simplify_installation_with_single_file_executable.md'
+      - Render the PDF via app.export in the plugin: 'PoCs/render_pdf_via_app_export_in_plugin.md'
   - Models:
     - Overview: 'models/index.md'
     - WordDetector: 'models/word_detector.md'
