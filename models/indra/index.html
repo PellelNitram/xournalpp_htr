@@ -1696,6 +1696,9 @@
 
 
 <h1 id="indra">Indra</h1>
+<blockquote>
+<p><strong>Removed.</strong> The Indra pipeline and the <code>indra</code> extra were removed in issue #182: they need <code>indra-ocr</code>, which is not a base dependency, so they cannot run in the prebuilt binary (<a href="../../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer/">ADR 009</a>). The experiment stays documented here; the code is in the git history up to commit <code>e6efa08</code>, for example <code>git show e6efa08:xournalpp_htr/inference_models.py</code>. The setup below describes that revision.</p>
+</blockquote>
 <p>Datalab's pretrained <a href="https://github.com/datalab-to/indra">Indra OCR</a>
 (<a href="https://huggingface.co/datalab-to/indra-ocr">weights</a>), tried as a page
 reader (issue #166). It finds the text lines of a page and reads them, run as
@@ -1956,7 +1959,7 @@ one that is competitive: PP-OCRv5's page mode finds far fewer words
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 21, 2026 18:37:45 GMT">November 21, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 09:18:08 GMT">December 6, 2026</span>
   </span>
 
     

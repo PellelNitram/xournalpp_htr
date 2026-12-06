@@ -1883,16 +1883,6 @@
 <li><code>2026-10-05_yolo_detector_beam_vocab</code> -- <code>2026-09-02_yolo_detector</code> with beam search decoding snapped to the nearest known word, using the word list published next to the SimpleHTR model (issue #120, see <a href="../models/simple_htr/">simple_htr</a>). <code>2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab</code> scores higher, but within noise.</li>
 <li><code>2026-10-17_yolo_detector_simple_htr_ondb</code> -- <code>2026-09-02_yolo_detector</code> with <code>SimpleHTROnDBModel</code> in place of SimpleHTR: the same network trained on IAM-DB plus IAM-OnDB strokes rendered like Xournal++ pages (issue #150, see <a href="../models/simple_htr_ondb/">simple_htr_ondb</a>). Greedy decoding.</li>
 <li><code>2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab</code> -- The same with beam search snapped to the nearest known word, like <code>2026-10-05_yolo_detector_beam_vocab</code>. Better than it on every benchmark metric, but the difference is within noise on 169 words.</li>
-<li><code>2026-10-05_yolo_detector_trocr</code> -- <code>2026-09-02_yolo_detector</code> with Microsoft's pretrained TrOCR (<code>microsoft/trocr-base-handwritten</code>, <code>TrOCRModel</code>) in place of SimpleHTR, recognising each page's crops in batches (issue #156). Runs through <code>transformers</code> instead of ONNX and needs the <code>trocr</code> extra. Kept for reproducibility; it loses to SimpleHTR on CER and word accuracy (see <a href="../models/trocr/">trocr</a>).</li>
-<li><code>2026-10-05_yolo_detector_trocr_large</code> -- <code>2026-10-05_yolo_detector_trocr</code> with the larger <code>microsoft/trocr-large-handwritten</code> checkpoint (<code>TrOCRLargeModel</code>). Better than base, but without post-processing still behind SimpleHTR.</li>
-<li><code>2026-10-09_yolo_detector_trocr_large_strip_punct</code> -- <code>2026-10-05_yolo_detector_trocr_large</code> with punctuation that TrOCR appends after a space stripped from each prediction. On par with <code>2026-10-05_yolo_detector_beam_vocab</code> on the benchmark (the gap is within noise), but about 170× larger and much slower; offered as an optional pipeline (see <a href="../models/trocr/">trocr</a>; usage in the <a href="../user_guide/#optional-trocr-pipeline">User Guide</a>).</li>
-<li><code>2026-10-09_yolo_detector_ppocrv5</code> -- <code>2026-09-02_yolo_detector</code> with PP-OCRv5 recognition only (<code>PPOCRv5Model.recognize_batch</code>, run as ONNX through <code>rapidocr</code>) in place of SimpleHTR (issue #157). Needs the <code>ppocr</code> extra (see <a href="../models/pp_ocrv5/">pp_ocrv5</a>).</li>
-<li><code>2026-10-09_ppocrv5_det_rec</code> -- PP-OCRv5's own text detector and recogniser on whole pages (<code>PPOCRv5Model.read_page</code>), no YOLO detector (issue #157). Needs the <code>ppocr</code> extra. Detection is line-based and split into words by <code>rapidocr</code>, so word boxes differ from the benchmark's word-level ground truth (see <a href="../models/pp_ocrv5/">pp_ocrv5</a>).</li>
-<li><code>2026-11-09_yolo_detector_lfm3_vl</code> -- <code>2026-09-02_yolo_detector</code> with Liquid AI's pretrained LFM3-VL-2B (<code>LFM3VLModel</code>) in place of SimpleHTR, one call per crop to a <code>llama-server</code> (issue #171). Lowest CER of all pipelines, but a benchmark run takes about 20 minutes on CPU and it needs the server; optional (see <a href="../models/lfm3_vl/">lfm3_vl</a>).</li>
-<li><code>2026-11-21_rnote_lfm3_vl</code> -- Replica of the Rnote experiment that reads whole pages with LFM3-VL-2B: one call per page, and the model returns the word boxes (<code>LFM3VLModel.read_page_like_rnote</code>, issue #171). Finds far fewer words than the YOLO detector (recall about 38%); kept for the comparison (see <a href="../models/lfm3_vl/">lfm3_vl</a>).</li>
-<li><code>2026-11-21_indra_page</code> -- Datalab's pretrained Indra OCR on whole pages (<code>IndraModel.read_page</code>): its own line detector and recogniser, with the lines cut into words at the recogniser's spaces, no YOLO detector (issue #166). Runs as ONNX through <code>indra-ocr</code> and needs the <code>indra</code> extra. Second best pipeline without a server, behind <code>2026-11-03_online_word_detector_hub_simple_htr_ondb</code> (see <a href="../models/indra/">indra</a>).</li>
-<li><code>2026-11-22_online_word_detector_online_htr</code> -- <code>WordDetectorOnline</code> grouping with OnlineHTR (<code>OnlineHTRModel.recognize</code>) reading each word's strokes directly, greedy CTC decoding; no page render or crops (issue #174). Loads the model from the HF Hub, or from <code>ONLINE_HTR_MODEL_DIR</code> (see <a href="../models/online_htr/">online_htr</a>).</li>
-<li><code>2026-11-22_online_word_detector_online_htr_beam_vocab</code> -- The same with beam search snapped to the SimpleHTR word list. Exact recall 45.8% against 38.4% greedy, R×(1−CER) 63.8%, level with <code>2026-11-03_online_word_detector_hub_simple_htr_ondb</code> (issue #174).</li>
 <li><code>2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab</code> (default) -- <code>2026-11-03_online_word_detector_hub_simple_htr_ondb</code> with beam search snapped to the SimpleHTR word list (issue #178). Best pipeline without a server: R×(1−CER) 64.3%, exact recall 50.7%, ahead of OnlineHTR with the same decoding (see <a href="../models/online_htr/">online_htr</a>).</li>
 </ul>
 <p>The crop-based pipelines render at 150 DPI, crop each detected word and recognise it independently (with <code>SimpleHTRModel</code> unless noted otherwise), so there is no cross-word context. Output is a dictionary mapping page indices to lists of predictions (text + bounding box coordinates in document units, see <a href="../ADRs/005_prediction_bounding_box_coordinate_system/">ADR 005</a>).</p>
@@ -1981,18 +1971,6 @@ convert their raw output before returning (see <a href="../ADRs/005_prediction_b
 <td>Beam search CTC decoding (<code>2026-10-05_yolo_detector_beam_vocab</code>)</td>
 </tr>
 <tr>
-<td><code>transformers</code> + <code>torch</code></td>
-<td>TrOCR recognition (<code>2026-10-05_yolo_detector_trocr</code>, optional <code>trocr</code> extra)</td>
-</tr>
-<tr>
-<td><code>rapidocr</code></td>
-<td>PP-OCRv5 recognition and detection (<code>2026-10-09_yolo_detector_ppocrv5</code>, <code>2026-10-09_ppocrv5_det_rec</code>, optional <code>ppocr</code> extra)</td>
-</tr>
-<tr>
-<td><code>indra-ocr</code></td>
-<td>Indra whole-page reading (<code>2026-11-21_indra_page</code>, optional <code>indra</code> extra)</td>
-</tr>
-<tr>
 <td><code>scikit-learn</code></td>
 <td>DBSCAN clustering for line detection</td>
 </tr>
@@ -2032,7 +2010,7 @@ convert their raw output before returning (see <a href="../ADRs/005_prediction_b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 10:39:34 GMT">December 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 09:18:08 GMT">December 6, 2026</span>
   </span>
 
     

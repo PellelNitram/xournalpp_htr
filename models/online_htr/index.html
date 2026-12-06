@@ -1784,6 +1784,9 @@
 
 
 <h1 id="onlinehtr">OnlineHTR</h1>
+<blockquote>
+<p><strong>Removed.</strong> The OnlineHTR pipelines (<code>2026-11-22_online_word_detector_online_htr</code>, <code>..._beam_vocab</code>) were removed in issue #182: they needed a local model export (<code>ONLINE_HTR_MODEL_DIR</code>) and cannot run in the prebuilt binary (<a href="../../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer/">ADR 009</a>). The training code under <code>xournalpp_htr/training/online_htr/</code> stays. The inference code and pipelines are in the git history up to commit <code>e6efa08</code>, for example <code>git show e6efa08:xournalpp_htr/inference_models.py</code>.</p>
+</blockquote>
 <p>Stroke-based word and line recognition: a bidirectional LSTM with CTC loss
 after <a href="https://doi.org/10.1007/s10032-020-00350-4">Carbune et al. (2020)</a>,
 ported from <a href="https://github.com/PellelNitram/OnlineHTR">OnlineHTR</a> into plain
@@ -2218,7 +2221,7 @@ words are read poorly.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 23, 2026 10:12:06 GMT">November 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 09:18:08 GMT">December 6, 2026</span>
   </span>
 
     

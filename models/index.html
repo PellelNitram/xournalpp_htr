@@ -1696,17 +1696,16 @@ model.</p>
   strokes rendered like Xournal++ pages, alone and combined with IAM-DB.</li>
 <li><a href="online_htr/">OnlineHTR</a> — stroke-based BiLSTM-CTC recogniser on <code>(dx, dy, n)</code>
   features (port of <a href="https://github.com/PellelNitram/OnlineHTR">OnlineHTR</a>),
-  trained on IAM-OnDB lines and words.</li>
+  trained on IAM-OnDB lines and words; training only, its pipelines were removed.</li>
 <li><a href="trocr/">TrOCR</a> — Microsoft's pretrained word-level text recognition,
-  evaluated against SimpleHTR; optional, runs through <code>transformers</code>
-  (exception to ADR 006).</li>
+  evaluated against SimpleHTR; removed, as it cannot run in the binary.</li>
 <li><a href="pp_ocrv5/">PP-OCRv5</a> — PaddlePaddle's pretrained text recognition and
-  detection, run as ONNX through <code>rapidocr</code>; optional (exception to ADR 006).</li>
+  detection, run as ONNX through <code>rapidocr</code>; removed, as it cannot run in the binary.</li>
 <li><a href="lfm3_vl/">LFM3-VL-2B</a> — Liquid AI's pretrained vision-language model, as
-  word recogniser and page reader through a <code>llama-server</code>; optional and
-  experimental (exception to ADR 006).</li>
+  word recogniser and page reader through a <code>llama-server</code>; removed, as it
+  cannot run in the binary.</li>
 <li><a href="indra/">Indra</a> — Datalab's pretrained whole-page reader (line detection and
-  recognition), run as ONNX through <code>indra-ocr</code>; optional (exception to ADR 006).</li>
+  recognition), run as ONNX through <code>indra-ocr</code>; removed, as it cannot run in the binary.</li>
 </ul>
 <p>New models added in the future should follow the same structure: a page under
 <code>docs/models/&lt;model_name&gt;.md</code> linked from this index and from the <code>Models</code>
@@ -1806,7 +1805,7 @@ documentation stay uniform across models. See the
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2026 16:44:10 GMT">November 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 09:18:08 GMT">December 6, 2026</span>
   </span>
 
     
