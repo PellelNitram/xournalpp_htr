@@ -43,6 +43,7 @@ nav:
       - Simplify Installation with single file executable: 'PoCs/simplify_installation_with_single_file_executable.md'
       - Render the PDF via app.export in the plugin: 'PoCs/render_pdf_via_app_export_in_plugin.md'
       - PyInstaller one-dir binary of the default pipeline: 'PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline.md'
+      - Flatpak and snap Xournal++ calling the binary: 'PoCs/flatpak_and_snap_xournalpp_calling_the_binary.md'
   - Models:
     - Overview: 'models/index.md'
     - WordDetector: 'models/word_detector.md'
