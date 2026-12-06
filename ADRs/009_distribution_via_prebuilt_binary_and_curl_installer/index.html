@@ -1249,6 +1249,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flatpak and snap Xournal++ calling the binary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2142,7 +2170,10 @@ lives in <code>xournalpp_htr setup</code> (same split as
 <ol>
 <li>Detect OS and architecture; pick the matching zip.</li>
 <li>Download zip and checksum from the release, verify SHA256.</li>
-<li>Unpack to <code>~/.local/share/xournalpp-htr/&lt;version&gt;/</code>, symlink <code>current</code>.</li>
+<li>Unpack to <code>~/.local/share/xournalpp-htr/&lt;version&gt;/</code>, symlink <code>current</code>.
+   (Snap Xournal++ cannot execute from this hidden folder; see
+   <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a> for what
+   <code>setup</code> has to do for snap.)</li>
 <li>Run <code>xournalpp_htr setup</code> (finds the plugin directory, copies the plugin,
    writes <code>config.lua</code>; see <a href="#command-line-interface">Command-line interface</a>).</li>
 <li>Print a success message and the shortcut (<code>Ctrl+F1</code>).</li>
@@ -2648,7 +2679,10 @@ otherwise it is closed:</p>
    <code>torch</code> is not bundled; the one-dir binary is 542 MB unpacked, 235 MB as
    <code>tar.gz</code>, so "small" needs slimming work in WP 3.</li>
 <li><strong>Flatpak/snap Xournal++</strong>: can the plugin execute a binary outside the
-   sandbox? Answered by PoC 1c.</li>
+   sandbox? Answered by <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a>:
+   yes for both. Snap cannot execute from <code>~/.local/share/</code> (hidden folder), so
+   <code>setup</code> must place the binary elsewhere for snap; Flatpak has no network by
+   default, so <code>setup</code> pre-downloads the models or the user grants the network.</li>
 <li><strong>Xournal++ dependency</strong>: does <code>app.export</code> replace the <code>xournalpp -p</code>
    call, or is the configured-path fallback needed? Answered by PoC 1a: it
    replaces it, see the <a href="../../PoCs/render_pdf_via_app_export_in_plugin/">PoC</a>
@@ -2689,7 +2723,7 @@ otherwise it is closed:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 12:33:53 GMT">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 13:38:56 GMT">December 6, 2026</span>
   </span>
 
     
