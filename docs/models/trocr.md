@@ -18,9 +18,6 @@ The dependencies sit behind the optional `trocr` extra. See
 [Current status](#current-status) for why, and [Outlook](#outlook) for when to
 revisit it.
 
-To use the TrOCR pipeline for your own notes, see the
-[User Guide](../user_guide.md#optional-trocr-pipeline).
-
 ## GPU training setup
 
 Not applicable: we have not trained or finetuned TrOCR. Finetuning on our own
