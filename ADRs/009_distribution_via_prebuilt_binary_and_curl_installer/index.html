@@ -948,6 +948,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#flatpak-and-snap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flatpak and snap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cicd-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1884,6 +1895,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#flatpak-and-snap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flatpak and snap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cicd-flow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2060,7 +2082,7 @@
 <h1 id="adr-009-distribute-via-prebuilt-binary-and-curl-bash-installer">ADR 009 – Distribute via Prebuilt Binary and <code>curl | bash</code> Installer</h1>
 <ul>
 <li>Date: 2026-11-23</li>
-<li>Status: Proposed</li>
+<li>Status: Accepted (2026-12-07, after the proofs of concept 1a to 1c)</li>
 <li>PRD: None</li>
 <li>Drivers: Martin Lellep (<a href="https://github.com/PellelNitram/">@PellelNitram</a>)</li>
 <li>Deciders: Martin Lellep (<a href="https://github.com/PellelNitram/">@PellelNitram</a>)</li>
@@ -2080,6 +2102,12 @@ to replace this with a download-and-run experience built by CI.</p>
 <li>The <a href="../../PoCs/simplify_installation_with_single_file_executable/">PyInstaller PoC</a>
   already produced a working Linux binary (then with bundled <code>htr_pipeline</code>
   models).</li>
+<li>Three later proofs of concept tested the assumptions that could change this
+  design: <a href="../../PoCs/render_pdf_via_app_export_in_plugin/">1a</a> (the plugin
+  renders the PDF), <a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">1b</a>
+  (the binary) and <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">1c</a>
+  (Flatpak and snap). All three succeeded; their consequences are part of this
+  ADR.</li>
 <li>The native pipeline has reached parity, which lifts the condition of
   <a href="../008_keep_htr_pipeline_until_native_parity/">ADR 008</a>:
   <code>2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab</code> (stroke-based
@@ -2107,6 +2135,12 @@ to replace this with a download-and-run experience built by CI.</p>
 <li><strong>One entry point, <code>xournalpp_htr</code>, with subcommands</strong> replaces
    <code>run_htr.py</code> and <code>xournalpp-htr-configure</code> (see
    <a href="#command-line-interface">Command-line interface</a>).</li>
+<li><strong>The plugin renders the PDF</strong> with <code>app.export</code> and passes it to the binary;
+   the binary only adds the text layer (see
+   <a href="#xournal-dependency">Xournal++ dependency</a>).</li>
+<li><strong>Native, Flatpak and snap Xournal++ are supported</strong>; <code>setup</code> handles the
+   restrictions of the sandboxed ones (see
+   <a href="#flatpak-and-snap">Flatpak and snap</a>).</li>
 </ol>
 <h2 id="final-setup">Final setup</h2>
 <h3 id="command-line-interface">Command-line interface</h3>
@@ -2123,22 +2157,27 @@ command with subcommands:</p>
 <tbody>
 <tr>
 <td><code>xournalpp_htr run -if &lt;xopp&gt; -of &lt;pdf&gt; [-p &lt;pipeline&gt;] [--input-pdf &lt;pdf&gt;]</code></td>
-<td>Produce the searchable PDF; what the plugin calls. <code>--xournalpp &lt;command&gt;</code> only if the <a href="#xournal-dependency">fallback</a> is needed</td>
+<td>Produce the searchable PDF; what the plugin calls, with <code>--input-pdf</code></td>
 <td><code>run_htr.py</code></td>
 </tr>
 <tr>
 <td><code>xournalpp_htr setup</code></td>
-<td>Find the Xournal++ plugin directory (native, Flatpak, snap; <code>--plugin-dir</code> to override), copy the plugin there and write <code>config.lua</code> pointing at this binary. Re-runnable, e.g. after switching Xournal++ packaging. <code>setup --remove</code> deletes the plugin folder again (used by <code>--uninstall</code>)</td>
+<td>Find the Xournal++ plugin directory (native, Flatpak, snap; <code>--plugin-dir</code> to override), copy the plugin there and write <code>config.lua</code> pointing at the binary. Does what <a href="#flatpak-and-snap">Flatpak and snap</a> require. Re-runnable, e.g. after switching Xournal++ packaging. <code>setup --remove</code> deletes the plugin folder again (used by <code>--uninstall</code>)</td>
 <td><code>xournalpp-htr-configure</code></td>
 </tr>
 <tr>
+<td><code>xournalpp_htr download [-p &lt;pipeline&gt;]</code></td>
+<td>Fetch the models of a pipeline (default: the default pipeline) into the model cache that each detected Xournal++ reads. For Flatpak, before offline use, or after choosing another pipeline</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>xournalpp_htr doctor</code></td>
-<td>Health check: binary version and commit SHA, plugin dir and files, <code>config.lua</code> paths, Xournal++ found and version (≥ 1.2 for <code>app.export</code>), HF Hub reachable, model cache. Prints what is wrong and how to fix it; first thing to ask for in a bug report</td>
+<td>Health check: binary version and commit SHA, plugin dir and files, <code>config.lua</code> paths, Xournal++ found and version (≥ 1.2 for <code>app.export</code>), HF Hub reachable, model cache and, for Flatpak and snap, the points in <a href="#flatpak-and-snap">Flatpak and snap</a>. Prints what is wrong and how to fix it; first thing to ask for in a bug report</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
-<p><code>setup</code> and <code>doctor</code> share the detection code. New subcommands can be added
+<p><code>setup</code>, <code>download</code> and <code>doctor</code> share the detection code. New subcommands can be added
 later without new entry points; <code>benchmark</code> is planned as WP 9.</p>
 <h3 id="release-contents">Release contents</h3>
 <p>Assets of each release:</p>
@@ -2160,9 +2199,21 @@ already on disk. <em>One-file</em> (<code>--onefile</code>) packs everything int
 executable that extracts itself to a temporary folder on every launch, which
 is slower and more often flagged by Windows antivirus. Since the release is a
 zip installed by a script anyway, the folder costs nothing, so we use one-dir.</p>
-<p>PoC 1b built and ran such a bundle on a clean Ubuntu 22.04 and 20.04 container;
-see the <a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">results</a>
-for size, startup time and the build settings it needs (e.g. <code>tkinter</code> excluded).</p>
+<p><a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">PoC 1b</a> built
+and ran such a bundle in clean Ubuntu 22.04 and 20.04 containers: no <code>torch</code>,
+542 MB unpacked, 301 MB as zip, about 3 to 4 s startup. The build needs:</p>
+<ul>
+<li>an Ubuntu 20.04 build container (the bundle then needs glibc ≥ 2.28),</li>
+<li><code>excludes=['tkinter']</code> in the spec; otherwise the run crashes whenever a
+  display is set, which is always the case when the plugin starts the binary,</li>
+<li><code>opencv-python-headless</code> instead of <code>opencv-python</code>,</li>
+<li>the spec file in the repository (<code>*.spec</code> is in <code>.gitignore</code>, so it needs an
+  exception).</li>
+</ul>
+<p>Before the first release only these cheap size reductions are required, plus
+either dropping <code>hf_xet</code> or bundling its metadata. Removing <code>scipy</code>,
+<code>scikit-learn</code> and <code>pandas</code> from inference (about 150 MB) and the unused
+<code>pymupdf</code> layout module (50 MB) is a follow-up (WP 10).</p>
 <h3 id="what-installsh-does">What <code>install.sh</code> does</h3>
 <p><code>install.sh</code> is kept thin: it only fetches the binary, and all configuration
 lives in <code>xournalpp_htr setup</code> (same split as
@@ -2170,12 +2221,10 @@ lives in <code>xournalpp_htr setup</code> (same split as
 <ol>
 <li>Detect OS and architecture; pick the matching zip.</li>
 <li>Download zip and checksum from the release, verify SHA256.</li>
-<li>Unpack to <code>~/.local/share/xournalpp-htr/&lt;version&gt;/</code>, symlink <code>current</code>.
-   (Snap Xournal++ cannot execute from this hidden folder; see
-   <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a> for what
-   <code>setup</code> has to do for snap.)</li>
+<li>Unpack to <code>~/.local/share/xournalpp-htr/&lt;version&gt;/</code>, symlink <code>current</code>.</li>
 <li>Run <code>xournalpp_htr setup</code> (finds the plugin directory, copies the plugin,
-   writes <code>config.lua</code>; see <a href="#command-line-interface">Command-line interface</a>).</li>
+   writes <code>config.lua</code>; see <a href="#command-line-interface">Command-line interface</a>
+   and <a href="#flatpak-and-snap">Flatpak and snap</a>).</li>
 <li>Print a success message and the shortcut (<code>Ctrl+F1</code>).</li>
 </ol>
 <p>Configuration logic is Python, so it is unit-testable, shared with <code>doctor</code>,
@@ -2231,8 +2280,56 @@ A script attached to its release always matches that release's files.
 fizzy-cli can afford <code>master</code> because it ships a single binary whose archive
 name follows a fixed GoReleaser pattern and it releases often, so such a
 mismatch rarely arises and is short-lived.</p>
+<h3 id="flatpak-and-snap">Flatpak and snap</h3>
+<p>Both sandboxed packagings work
+(<a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a>, Xournal++
+1.3.8), each with one restriction that <code>setup</code> takes care of.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Flatpak</th>
+<th>Snap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plugin directory</td>
+<td><code>~/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/plugins/</code></td>
+<td><code>~/snap/xournalpp/current/.config/xournalpp/plugins/</code></td>
+</tr>
+<tr>
+<td>Restriction</td>
+<td>No network, so the plugin's run cannot download models</td>
+<td>Cannot execute from hidden folders such as <code>~/.local/share/</code></td>
+</tr>
+<tr>
+<td><code>setup</code></td>
+<td>Calls <code>download</code>, which puts the models into the Flatpak cache (<code>~/.var/app/com.github.xournalpp.xournalpp/cache/huggingface</code>), and says so</td>
+<td>Also places a copy of the binary in <code>~/snap/xournalpp/common/xournalpp-htr/</code> and points <code>config.lua</code> at it</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Only snap users get the second copy; the install location stays the same for
+  everyone else. Updating (which re-runs <code>setup</code>) refreshes the copy and
+  <code>setup --remove</code> deletes it.</li>
+<li><strong>Snap is not supported in developer mode</strong>: there <code>config.lua</code> points at a
+  script inside a virtualenv, which cannot simply be copied into the snap
+  folder. <code>setup</code> and <code>doctor</code> say so.</li>
+<li>We do not change Flatpak permissions. A Flatpak user who selects another
+  pipeline runs <code>xournalpp_htr download -p &lt;pipeline&gt;</code>, and <code>doctor</code> says so
+  when models are missing. Granting the network
+  (<code>flatpak override --user --share=network ...</code>) is the user's own choice;
+  <code>flatpak-spawn --host</code> is not used, as it needs permission to run any command
+  on the host.</li>
+<li>Inside a snap <code>$HOME</code> is not the user's home directory. The plugin therefore
+  builds no paths from <code>$HOME</code>: <code>config.lua</code> holds absolute paths written by
+  <code>setup</code>, and the temporary PDF goes to <code>os.tmpname()</code>.</li>
+</ul>
 <h3 id="cicd-flow">CI/CD flow</h3>
-<p>Every trigger runs the same build job per OS: <code>pyinstaller xournalpp_htr.spec</code>,
+<p>Every trigger runs the same build job per OS: <code>pyinstaller xournalpp_htr.spec</code>
+(on Linux in an Ubuntu 20.04 container, see <a href="#release-contents">Release contents</a>),
 smoke test, zip. The smoke test runs the built binary on a fixture and
 checks that it exits cleanly and writes a PDF with a text layer. The fixture
 is <code>data/2024-07-26_minimal.xopp</code> from the HF dataset
@@ -2475,7 +2572,8 @@ The PowerShell equivalent, also used for updates:</p>
 </code></pre></div>
 <p><code>irm</code> downloads the script and <code>iex</code> runs it. The uninstall syntax for
 <code>install.ps1</code> is settled in WP 8.</p>
-<p>Prerequisite: Xournal++ ≥ 1.2 is installed, see below.</p>
+<p>Prerequisite: Xournal++ ≥ 1.2 is installed (native, Flatpak or snap); tested
+with 1.3.7 and 1.3.8.</p>
 <h2 id="xournal-dependency">Xournal++ dependency</h2>
 <p>Producing the searchable PDF needs a render of the <code>.xopp</code> as PDF. Today the
 Python code calls <code>xournalpp &lt;file&gt; -p &lt;out.pdf&gt;</code> from <code>$PATH</code>
@@ -2483,37 +2581,30 @@ Python code calls <code>xournalpp &lt;file&gt; -p &lt;out.pdf&gt;</code> from <c
 (Xournal++ is rarely on <code>PATH</code>), for Flatpak/snap installs (the command is
 <code>flatpak run com.github.xournalpp.xournalpp</code>) and in CI (no Xournal++, no
 display).</p>
-<p><strong>Proposal: the plugin renders the PDF, the binary only adds the text layer.</strong>
+<p><strong>The plugin renders the PDF, the binary only adds the text layer.</strong>
 The plugin runs inside Xournal++, which can export the open document itself
 via the Lua API (<code>app.export</code>, Xournal++ ≥ 1.2). The plugin exports to a
 temporary PDF and calls</p>
 <div class="highlight"><pre><span></span><code>xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.pdf
 </code></pre></div>
 <ul>
+<li><a href="../../PoCs/render_pdf_via_app_export_in_plugin/">PoC 1a</a>: <code>app.export</code> gives
+  the same PDF as <code>xournalpp -p</code> (page count and size, pixels, PDF backgrounds,
+  text layer), including unsaved changes. It has to be called from the menu
+  callback, not while the plugin initialises.</li>
 <li>No Xournal++ path to find or configure on any OS or packaging.</li>
 <li>The smoke test runs on a <code>.xopp</code> + PDF fixture pair from
   <code>xournalpp_htr_examples</code>, so CI needs no Xournal++.</li>
 <li>Needs a new <code>--input-pdf</code> option; without it the CLI keeps calling
-  <code>xournalpp</code> as today (developer mode, scripts).</li>
-<li>Verified in <a href="../../PoCs/render_pdf_via_app_export_in_plugin/">PoC 1a</a>: <code>app.export</code>
-  produces the same PDF as <code>xournalpp -p</code> (Xournal++ 1.3.7 and 1.3.8), so the
-  fallback below is not needed for this.</li>
+  <code>xournalpp</code> as today (developer mode, scripts). From inside the binary that
+  call must restore <code>LD_LIBRARY_PATH</code> from <code>LD_LIBRARY_PATH_ORIG</code>, or the
+  system <code>xournalpp</code> loads the bundled libraries and fails.</li>
 <li><strong>Demo</strong>: the HF Space demo (<code>scripts/demo.py</code>) does not use the CLI or the
   plugin. It calls <code>utils.export_to_pdf_with_xournalpp</code> directly, with
   Xournal++ installed in its Docker image. That function stays, so the demo is
-  unaffected by <code>--input-pdf</code> and needs no <code>--xournalpp</code> option. Confirm by
-  building and running the demo image after the change.</li>
+  unaffected by <code>--input-pdf</code>. Confirm by building and running the demo image
+  after the change.</li>
 </ul>
-<p><strong>Fallback if <code>app.export</code> falls short: a configured path.</strong>
-<code>xournalpp_htr run</code> takes <code>--xournalpp &lt;command&gt;</code>; <code>xournalpp_htr setup</code> detects Xournal++ and writes
-it into the plugin config, which the user can edit:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">-- ~/.config/xournalpp/plugins/xournalpp_htr/config.lua</span>
-<span class="nv">_M</span><span class="p">.</span><span class="py">htr_executable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/home/me/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr"</span>
-<span class="nv">_M</span><span class="p">.</span><span class="py">xournalpp_executable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"xournalpp"</span><span class="w">                                     </span><span class="c1">-- native, on PATH</span>
-<span class="c1">-- _M.xournalpp_executable = "flatpak run com.github.xournalpp.xournalpp"  -- Flatpak</span>
-<span class="c1">-- _M.xournalpp_executable = "/home/me/Apps/Xournal++.AppImage"            -- AppImage</span>
-<span class="c1">-- _M.xournalpp_executable = [[C:\Program Files\Xournal++\bin\xournalpp.exe]]  -- Windows</span>
-</code></pre></div>
 <h2 id="work-packages">Work packages</h2>
 <table>
 <thead>
@@ -2537,17 +2628,17 @@ it into the plugin config, which the user can edit:</p>
 <tr>
 <td>1a</td>
 <td>PoC: plugin renders the PDF via <code>app.export</code>, same result as <code>xournalpp -p</code></td>
-<td>Decides the <a href="#xournal-dependency">Xournal++ dependency</a> design</td>
+<td>Done: <a href="../../PoCs/render_pdf_via_app_export_in_plugin/"><code>app.export</code> works</a></td>
 </tr>
 <tr>
 <td>1b</td>
 <td>PoC: PyInstaller one-dir binary of the new default pipeline on a clean Docker image; size, startup time; verify that the default pipeline runs without <code>torch</code> and that <code>torch</code> is not pulled into the binary</td>
-<td>Answers open question 2; the old PoC used <code>htr_pipeline</code></td>
+<td>Done: <a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">runs without <code>torch</code></a></td>
 </tr>
 <tr>
 <td>1c</td>
 <td>PoC: Flatpak/snap Xournal++ calling a binary outside its sandbox</td>
-<td>Lowest priority; failure means "native install required" or a Flatpak-specific path</td>
+<td>Done: <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">both work</a></td>
 </tr>
 <tr>
 <td>2</td>
@@ -2556,23 +2647,23 @@ it into the plugin config, which the user can edit:</p>
 </tr>
 <tr>
 <td>2b</td>
-<td>Single entry point <code>xournalpp_htr</code> with subcommands <code>run</code> (from <code>run_htr.py</code>), <code>setup</code> incl. <code>--remove</code> (from <code>configure.py</code>) and <code>doctor</code></td>
-<td>Before 3, so the CLI changes land in the new structure</td>
+<td>Single entry point <code>xournalpp_htr</code> with subcommands <code>run</code> (from <code>run_htr.py</code>), <code>setup</code> incl. <code>--remove</code> (from <code>configure.py</code>), <code>download</code> and <code>doctor</code></td>
+<td>Before 3, so the CLI changes land in the new structure. Includes the <a href="#flatpak-and-snap">Flatpak and snap</a> handling</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>--input-pdf</code> option and plugin uses <code>app.export</code> (or, if PoC 1a fails, the fallback: <code>--xournalpp</code> option and <code>xournalpp_executable</code> in <code>config.lua</code>), slim user dependency set; confirm the demo still works</td>
+<td><code>--input-pdf</code> option and plugin uses <code>app.export</code>; slim user dependency set (<code>opencv-python-headless</code>, <code>hf_xet</code>); restore <code>LD_LIBRARY_PATH</code> for a child <code>xournalpp</code>; confirm the demo still works</td>
 <td>Also pass <code>_M.pipeline</code> from <code>config.lua</code> as <code>-p</code> (today <code>main.lua</code> ignores it, so users cannot select a pipeline)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>CI workflow (Linux): build, smoke test, <code>luac -p</code>, run artifact; logic in <code>make</code> targets runnable locally; fixture PDF added to <code>xournalpp_htr_examples</code></td>
-<td></td>
+<td>Track the spec file; build as in <a href="#release-contents">Release contents</a></td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>install.sh</code>: download, checksum, unpack, call <code>xournalpp_htr setup</code>, <code>--uninstall</code>, <code>--plugin-dir</code>, <code>--from-zip</code>; install test in CI</td>
-<td></td>
+<td>Needs <code>unzip</code>; check for it and keep the executable bits</td>
 </tr>
 <tr>
 <td>6</td>
@@ -2594,10 +2685,15 @@ it into the plugin config, which the user can edit:</p>
 <td><code>xournalpp_htr benchmark</code> subcommand (from <code>scripts/run_benchmark.py</code>) and the quality gate built on it</td>
 <td>Last; releases until then ship without the gate</td>
 </tr>
+<tr>
+<td>10</td>
+<td>Slim the binary further: no <code>scipy</code>, <code>scikit-learn</code>, <code>pandas</code> or <code>pymupdf</code> layout module</td>
+<td>Follow-up, does not block a release</td>
+</tr>
 </tbody>
 </table>
-<p>The PoCs (1a–1c) come before the CI and installer work because each could
-change the design; each takes hours, not days. The CalVer and <code>nightly</code>
+<p>The PoCs (1a–1c) came before the CI and installer work because each could
+change the design; each took hours, not days. The CalVer and <code>nightly</code>
 workflows need no PoC: they are standard GitHub Actions with nothing
 uncertain to test first.</p>
 <p>Each row becomes one GitHub issue in the Installation milestone, titled
@@ -2661,8 +2757,10 @@ otherwise it is closed:</p>
 </ul>
 <h3 id="cons">Cons</h3>
 <ul>
-<li>Binary size (bundled libs) and per-OS build maintenance.</li>
-<li>The first run of each pipeline needs internet access to download its models.</li>
+<li>Binary size (301 MB zip, 542 MB unpacked on Linux; snap users have it twice
+  unless hard links are used) and per-OS build maintenance.</li>
+<li>The first run of each pipeline needs internet access to download its models;
+  Flatpak users fetch them with <code>xournalpp_htr download</code>.</li>
 <li><code>curl | bash</code> requires trust; mitigated by version pinning, checksums and a
   short readable script.</li>
 </ul>
@@ -2673,20 +2771,16 @@ otherwise it is closed:</p>
    from the HF Hub and cache them (<code>inference_models.py</code>); this keeps the zip
    small and lets users pick any pipeline in the binary. Pipelines that cannot
    run in the binary are removed (WP 0b).</li>
-<li><strong>Dependencies</strong>: the default pipeline should run without <code>torch</code> (ONNX /
-   numpy only), which keeps the binary small. Verified in
-   <a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">PoC 1b</a>:
-   <code>torch</code> is not bundled; the one-dir binary is 542 MB unpacked, 235 MB as
-   <code>tar.gz</code>, so "small" needs slimming work in WP 3.</li>
-<li><strong>Flatpak/snap Xournal++</strong>: can the plugin execute a binary outside the
-   sandbox? Answered by <a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a>:
-   yes for both. Snap cannot execute from <code>~/.local/share/</code> (hidden folder), so
-   <code>setup</code> must place the binary elsewhere for snap; Flatpak has no network by
-   default, so <code>setup</code> pre-downloads the models or the user grants the network.</li>
-<li><strong>Xournal++ dependency</strong>: does <code>app.export</code> replace the <code>xournalpp -p</code>
-   call, or is the configured-path fallback needed? Answered by PoC 1a: it
-   replaces it, see the <a href="../../PoCs/render_pdf_via_app_export_in_plugin/">PoC</a>
-   and <a href="#xournal-dependency">Xournal++ dependency</a>.</li>
+<li>~~<strong>Dependencies</strong>: does the default pipeline run without <code>torch</code>?~~
+   <strong>Yes</strong> (<a href="../../PoCs/pyinstaller_one_dir_binary_of_the_default_pipeline/">PoC 1b</a>);
+   size is covered in <a href="#release-contents">Release contents</a>.</li>
+<li>~~<strong>Flatpak/snap Xournal++</strong>: can the plugin execute a binary outside the
+   sandbox?~~ <strong>Yes, both</strong>
+   (<a href="../../PoCs/flatpak_and_snap_xournalpp_calling_the_binary/">PoC 1c</a>), see
+   <a href="#flatpak-and-snap">Flatpak and snap</a>.</li>
+<li>~~<strong>Xournal++ dependency</strong>: does <code>app.export</code> replace the <code>xournalpp -p</code>
+   call?~~ <strong>Yes</strong> (<a href="../../PoCs/render_pdf_via_app_export_in_plugin/">PoC 1a</a>),
+   see <a href="#xournal-dependency">Xournal++ dependency</a>.</li>
 </ol>
 <h2 id="alternatives">Alternatives</h2>
 <ul>
@@ -2700,6 +2794,13 @@ otherwise it is closed:</p>
 <li><strong>Native packages (deb, AppImage, MSI)</strong>: better UX per platform but much
   more maintenance. Revisit if the curl installer proves insufficient.</li>
 <li><strong>Docker</strong>: wrong fit for a desktop plugin calling a local binary.</li>
+<li><strong>A configured Xournal++ path</strong> (<code>--xournalpp &lt;command&gt;</code>, written to
+  <code>config.lua</code>) so the binary renders the PDF: the fallback had <code>app.export</code>
+  fallen short. Not needed after PoC 1a.</li>
+<li><strong><code>tar.gz</code> for Linux</strong>: smaller (235 MB against 301 MB), but zip keeps one
+  archive format for all OSes.</li>
+<li><strong>A non-hidden install folder for everyone</strong> (for snap): one code path, but a
+  visible folder in every home directory.</li>
 </ul>
 
 
@@ -2723,7 +2824,7 @@ otherwise it is closed:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 13:38:56 GMT">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 18:58:11 GMT">December 7, 2026</span>
   </span>
 
     
