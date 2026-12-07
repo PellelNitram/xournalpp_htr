@@ -9,19 +9,26 @@ All three entry points feed into the same core HTR pipeline, which converts a Xo
 ```mermaid
 graph LR
     A["Xournal++ Plugin<br/>(Lua)"] -->|subprocess| CLI
-    CLI["CLI<br/>(run_htr.py)"] --> P["HTR Pipeline<br/>(shortcuts.py)"]
+    CLI["CLI<br/>(cli.py)"] --> P["HTR Pipeline<br/>(shortcuts.py)"]
     D["Web Demo<br/>(Gradio)"] --> P
     P --> PDF["Searchable PDF"]
 ```
 
 ## Entry Points
 
-### CLI (`xournalpp_htr/run_htr.py`)
+### CLI (`xournalpp_htr/cli.py`)
 
-The command-line interface. Parses arguments via `utils.parse_arguments()` and delegates to `shortcuts.export_xournalpp_to_pdf_with_htr()`.
+The single `xournalpp_htr` command with subcommands (see [ADR 009](ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md#command-line-interface)):
+
+| Subcommand | Does | Code |
+|---|---|---|
+| `run` | Creates the searchable PDF | `shortcuts.export_xournalpp_to_pdf_with_htr()` |
+| `setup` | Installs (`--remove`: removes) the plugin | `installation.py` |
+| `download` | Fetches a pipeline's models | `download.py` |
+| `doctor` | Checks the installation | `doctor.py` |
 
 ```bash
-python xournalpp_htr/run_htr.py \
+xournalpp_htr run \
     -if input.xopp \
     -of output.pdf \
     [-p PIPELINE_NAME] \
@@ -31,7 +38,7 @@ python xournalpp_htr/run_htr.py \
 
 ### Xournal++ Plugin (`plugin/main.lua`)
 
-A Lua plugin that integrates into Xournal++ as a menu item (`Tools > Xournal++ HTR`, shortcut `Ctrl+F1`). It prompts the user for a save location and then calls `run_htr.py` via `os.execute`. Configuration (Python path, script path, model) is stored in `plugin/config.lua`.
+A Lua plugin that integrates into Xournal++ as a menu item (`Tools > Xournal++ HTR`, shortcut `Ctrl+F1`). It prompts the user for a save location and then calls `xournalpp_htr run` via `os.execute`. Its `config.lua`, written by `xournalpp_htr setup`, holds the path of the executable.
 
 ### Web Demo (`scripts/demo.py`)
 
@@ -96,7 +103,10 @@ graph TD
 
 ```
 xournalpp_htr/
-    run_htr.py       # CLI entry point
+    cli.py           # CLI entry point (`xournalpp_htr`)
+    installation.py  # Finds Xournal++ and installs the plugin
+    download.py      # Fetches a pipeline's models
+    doctor.py        # Health check
     shortcuts.py     # Orchestrates Steps 1-3
     documents.py     # .xoj/.xopp parsing (Document ABC, Page, Layer, Stroke)
     models.py        # HTR pipelines (compute_predictions, WordPrediction, CropRecorder)

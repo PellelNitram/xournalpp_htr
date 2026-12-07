@@ -16,9 +16,18 @@ xournalpp 1.2.3+dev (583a4e47)
 └──libgtk: 3.24.20
 ```
 
-## The Python script
+## The command line
 
-It is located in `xournalpp_htr/run_htr.py` and it features a command line interface that documents the usage of the Python script.
+The plugin calls the `xournalpp_htr` command, which can also be used on its own
+(prefix it with `uv run` in a developer installation):
+
+```bash
+xournalpp_htr run -if notes.xopp -of notes_searchable.pdf
+```
 
 The `-p`/`--pipeline` option selects the HTR pipeline. The Lua plugin always
 uses the default pipeline.
+
+Other subcommands: `setup` installs the plugin (`setup --remove` removes it),
+`download` fetches a pipeline's models ahead of use and `doctor` checks the
+installation. `xournalpp_htr <subcommand> --help` lists the options.
