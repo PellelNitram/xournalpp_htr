@@ -49,6 +49,8 @@ class HFHubInferenceModel(ABC):
     """
 
     HF_REPO_ID: ClassVar[str]
+    # The files `from_pretrained` fetches; `xournalpp_htr download` relies on it.
+    HF_FILES: ClassVar[tuple[str, ...]]
 
     def __init__(self, revision: str):
         self.revision = revision
@@ -75,6 +77,7 @@ class WordDetectorModel(HFHubInferenceModel):
     """
 
     HF_REPO_ID = "PellelNitram/xournalpp-htr-word-detector"
+    HF_FILES = ("model.onnx", "config.json")
 
     DEFAULT_SCALE = 0.4
 
@@ -152,6 +155,8 @@ class SimpleHTRModel(HFHubInferenceModel):
     """
 
     HF_REPO_ID = "PellelNitram/xournalpp-htr-simple-htr"
+    HF_FILES = ("model.onnx", "config.json")
+    VOCABULARY_FILE = "vocabulary.txt"
 
     def __init__(self, session: ort.InferenceSession, config: dict, revision: str):
         super().__init__(revision)
@@ -198,7 +203,7 @@ class SimpleHTRModel(HFHubInferenceModel):
         Built and uploaded by ``build_vocabulary.py``; pass it to
         `use_lexicon` for lexicon-biased "beam" decoding.
         """
-        path = hf_hub_download(cls.HF_REPO_ID, "vocabulary.txt", revision=revision)
+        path = hf_hub_download(cls.HF_REPO_ID, cls.VOCABULARY_FILE, revision=revision)
         return Path(path).read_text().split()
 
     def use_lexicon(self, vocabulary: list[str] | None) -> None:
@@ -308,6 +313,7 @@ class YOLOWordDetectorModel(HFHubInferenceModel):
     """
 
     HF_REPO_ID = "PellelNitram/xournalpp-htr-word-detector-yolo"
+    HF_FILES = ("model.onnx", "config.json")
 
     def __init__(self, session: ort.InferenceSession, config: dict, revision: str):
         super().__init__(revision)
@@ -431,6 +437,7 @@ class RFDETRWordDetectorModel(HFHubInferenceModel):
     """
 
     HF_REPO_ID = "PellelNitram/xournalpp-htr-word-detector-rf-detr"
+    HF_FILES = ("model.onnx", "config.json")
 
     #: RF-DETR normalises with the ImageNet statistics its backbone was
     #: pretrained on.
@@ -543,6 +550,7 @@ class OnlineWordDetectorModel(HFHubInferenceModel):
     """
 
     HF_REPO_ID = "PellelNitram/xournalpp-htr-word-detector-online"
+    HF_FILES = ("model.npz", "config.json")
 
     def __init__(self, ensemble: TreeEnsemble, config: dict, revision: str):
         super().__init__(revision)

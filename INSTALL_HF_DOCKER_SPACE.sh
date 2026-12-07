@@ -5,7 +5,6 @@
 # ====================
 
 uv sync --extra hf
-uv run xournalpp-htr-configure
 
 # ========
 # Feedback
