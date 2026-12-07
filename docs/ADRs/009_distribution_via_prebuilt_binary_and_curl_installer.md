@@ -192,6 +192,9 @@ Both sandboxed packagings work
 - Only snap users get the second copy; the install location stays the same for
   everyone else. Updating (which re-runs `setup`) refreshes the copy and
   `setup --remove` deletes it.
+- **Snap is not supported in developer mode**: there `config.lua` points at a
+  script inside a virtualenv, which cannot simply be copied into the snap
+  folder. `setup` and `doctor` say so.
 - We do not change Flatpak permissions. A Flatpak user who selects another
   pipeline runs `xournalpp_htr download -p <pipeline>`, and `doctor` says so
   when models are missing. Granting the network
