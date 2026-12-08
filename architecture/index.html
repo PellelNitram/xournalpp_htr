@@ -547,10 +547,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#cli-xournalpp_htrrun_htrpy" class="md-nav__link">
+  <a href="#cli-xournalpp_htrclipy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CLI (xournalpp_htr/run_htr.py)
+        CLI (xournalpp_htr/cli.py)
       
     </span>
   </a>
@@ -1761,10 +1761,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#cli-xournalpp_htrrun_htrpy" class="md-nav__link">
+  <a href="#cli-xournalpp_htrclipy" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CLI (xournalpp_htr/run_htr.py)
+        CLI (xournalpp_htr/cli.py)
       
     </span>
   </a>
@@ -1907,13 +1907,44 @@
 <p>All three entry points feed into the same core HTR pipeline, which converts a Xournal++ document (<code>.xoj</code>/<code>.xopp</code>) into a searchable PDF:</p>
 <pre class="mermaid"><code>graph LR
     A["Xournal++ Plugin&lt;br/&gt;(Lua)"] --&gt;|subprocess| CLI
-    CLI["CLI&lt;br/&gt;(run_htr.py)"] --&gt; P["HTR Pipeline&lt;br/&gt;(shortcuts.py)"]
+    CLI["CLI&lt;br/&gt;(cli.py)"] --&gt; P["HTR Pipeline&lt;br/&gt;(shortcuts.py)"]
     D["Web Demo&lt;br/&gt;(Gradio)"] --&gt; P
     P --&gt; PDF["Searchable PDF"]</code></pre>
 <h2 id="entry-points">Entry Points</h2>
-<h3 id="cli-xournalpp_htrrun_htrpy">CLI (<code>xournalpp_htr/run_htr.py</code>)</h3>
-<p>The command-line interface. Parses arguments via <code>utils.parse_arguments()</code> and delegates to <code>shortcuts.export_xournalpp_to_pdf_with_htr()</code>.</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>xournalpp_htr/run_htr.py<span class="w"> </span><span class="se">\</span>
+<h3 id="cli-xournalpp_htrclipy">CLI (<code>xournalpp_htr/cli.py</code>)</h3>
+<p>The single <code>xournalpp_htr</code> command with subcommands (see <a href="../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer/#command-line-interface">ADR 009</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Subcommand</th>
+<th>Does</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run</code></td>
+<td>Creates the searchable PDF</td>
+<td><code>shortcuts.export_xournalpp_to_pdf_with_htr()</code></td>
+</tr>
+<tr>
+<td><code>setup</code></td>
+<td>Installs (<code>--remove</code>: removes) the plugin</td>
+<td><code>installation.py</code></td>
+</tr>
+<tr>
+<td><code>download</code></td>
+<td>Fetches a pipeline's models</td>
+<td><code>download.py</code></td>
+</tr>
+<tr>
+<td><code>doctor</code></td>
+<td>Checks the installation</td>
+<td><code>doctor.py</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>xournalpp_htr<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-if<span class="w"> </span>input.xopp<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>-of<span class="w"> </span>output.pdf<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span><span class="o">[</span>-p<span class="w"> </span>PIPELINE_NAME<span class="o">]</span><span class="w"> </span><span class="se">\</span>
@@ -1921,7 +1952,7 @@
 <span class="w">    </span><span class="o">[</span>-sp<span class="o">]</span>
 </code></pre></div>
 <h3 id="xournal-plugin-pluginmainlua">Xournal++ Plugin (<code>plugin/main.lua</code>)</h3>
-<p>A Lua plugin that integrates into Xournal++ as a menu item (<code>Tools &gt; Xournal++ HTR</code>, shortcut <code>Ctrl+F1</code>). It prompts the user for a save location and then calls <code>run_htr.py</code> via <code>os.execute</code>. Configuration (Python path, script path, model) is stored in <code>plugin/config.lua</code>.</p>
+<p>A Lua plugin that integrates into Xournal++ as a menu item (<code>Tools &gt; Xournal++ HTR</code>, shortcut <code>Ctrl+F1</code>). It prompts the user for a save location and then calls <code>xournalpp_htr run</code> via <code>os.execute</code>. Its <code>config.lua</code>, written by <code>xournalpp_htr setup</code>, holds the path of the executable.</p>
 <h3 id="web-demo-scriptsdemopy">Web Demo (<code>scripts/demo.py</code>)</h3>
 <p>A Gradio app deployed as a HuggingFace Space (via <code>Dockerfile</code>). It provides a browser-based UI where users upload <code>.xoj</code>/<code>.xopp</code> files and step through the pipeline interactively. Unlike the CLI and plugin, the demo calls the pipeline functions directly (not via <code>shortcuts.py</code>) and displays the first page as a preview. It optionally logs interactions to Supabase for analytics and data donation.</p>
 <h2 id="core-pipeline">Core Pipeline</h2>
@@ -1976,7 +2007,10 @@
 <p><code>xio.write_predictions_to_PDF()</code> uses PyMuPDF to add text boxes to the temporary PDF from Step 1. Prediction coordinates are already in document units (72 DPI) as per ADR 005, so no conversion is needed here. Text is rendered invisibly (<code>render_mode=3</code>) by default, making the PDF searchable without visual clutter. In debug mode (<code>--show-predictions</code>), text and bounding boxes are drawn visibly.</p>
 <h2 id="module-structure">Module Structure</h2>
 <div class="highlight"><pre><span></span><code>xournalpp_htr/
-    run_htr.py       # CLI entry point
+    cli.py           # CLI entry point (`xournalpp_htr`)
+    installation.py  # Finds Xournal++ and installs the plugin
+    download.py      # Fetches a pipeline's models
+    doctor.py        # Health check
     shortcuts.py     # Orchestrates Steps 1-3
     documents.py     # .xoj/.xopp parsing (Document ABC, Page, Layer, Stroke)
     models.py        # HTR pipelines (compute_predictions, WordPrediction, CropRecorder)
@@ -2094,7 +2128,7 @@ convert their raw output before returning (see <a href="../ADRs/005_prediction_b
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 09:18:08 GMT">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 19:12:14 GMT">December 7, 2026</span>
   </span>
 
     
