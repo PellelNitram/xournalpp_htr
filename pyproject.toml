@@ -91,7 +91,7 @@ dev = [
 ]
 
 [project.scripts]
-xournalpp-htr-configure = "xournalpp_htr.configure:main"
+xournalpp_htr = "xournalpp_htr.cli:main"
 
 [build-system]
 requires = ["hatchling"]

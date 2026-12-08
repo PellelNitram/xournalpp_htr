@@ -2,20 +2,29 @@ function initUi()
   app.registerUi({["menu"] = "Xournal++ HTR", ["callback"] = "run", ["accelerator"] = "<Control>F1"});
 end
 
+-- Quote a path for the shell that `os.execute` starts.
+local function quote(path)
+  if package.config:sub(1, 1) == "\\" then
+    return '"' .. path .. '"'
+  end
+  return "'" .. path:gsub("'", "'\\''") .. "'"
+end
+
 function save_file(path)
   if path:len() > 0 then
 
-    -- Read settings: I use this (https://stackoverflow.com/a/41176958). An
-    -- alternative could have been https://stackoverflow.com/a/41176826. Both
-    -- found using G"lua read settings file".
+    -- Written by `xournalpp_htr setup`.
     local config = require "config"
 
-    config.filename = '"' .. app.getDocumentStructure()['xoppFilename'] .. '"'
-    config.output_file = '"' .. path .. '"'
+    local input_file = app.getDocumentStructure()['xoppFilename']
+    local command = quote(config.htr_executable) .. " run"
+                    .. " -if " .. quote(input_file)
+                    .. " -of " .. quote(path)
+    if package.config:sub(1, 1) == "\\" then
+      -- cmd.exe strips the outermost quotes of a command that has several.
+      command = '"' .. command .. '"'
+    end
 
-    command = config.python_executable .. " " .. config.xournalpp_htr_path
-              .. " -if " .. config.filename
-              .. " -of " .. config.output_file
     if config.debug_HTR_command then
       print(command)
     else

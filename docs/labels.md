@@ -23,7 +23,7 @@ type + one area.
 
 | Label          | When to use                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------ |
-| `pipeline`     | HTR inference pipeline / runtime (`run_htr.py`, `inference_models.py`, etc.).              |
+| `pipeline`     | HTR inference pipeline / runtime (`cli.py`, `inference_models.py`, etc.).              |
 | `training`     | Model training loops, training data handling, training-time evaluation.                    |
 | `models`       | Model architectures and the model registry.                                                |
 | `plugin`       | Xournal++ Lua plugin and editor integration.                                               |

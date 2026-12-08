@@ -101,6 +101,46 @@ def _render_isolated_strokes(
     return image
 
 
+# The models each pipeline loads and whether it decodes with SimpleHTR's word
+# list. Keep in step with `compute_predictions`; a test compares the two.
+PIPELINE_MODELS = {
+    "2026-06-07_htr_pipeline_native": ((WordDetectorModel, SimpleHTRModel), False),
+    "2026-09-02_yolo_detector": ((YOLOWordDetectorModel, SimpleHTRModel), False),
+    "2026-09-17_rf_detr_detector": ((RFDETRWordDetectorModel, SimpleHTRModel), False),
+    "2026-10-05_yolo_detector_beam_vocab": (
+        (YOLOWordDetectorModel, SimpleHTRModel),
+        True,
+    ),
+    "2026-10-17_yolo_detector_simple_htr_ondb": (
+        (YOLOWordDetectorModel, SimpleHTROnDBModel),
+        False,
+    ),
+    "2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab": (
+        (YOLOWordDetectorModel, SimpleHTROnDBModel),
+        True,
+    ),
+    "2026-11-03_online_word_detector_hub_simple_htr_ondb": (
+        (OnlineWordDetectorModel, SimpleHTROnDBModel),
+        False,
+    ),
+    "2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab": (
+        (OnlineWordDetectorModel, SimpleHTROnDBModel),
+        True,
+    ),
+}
+
+
+def pipeline_files(pipeline_name: str) -> list[tuple[str, str]]:
+    """The HF Hub files, as ``(repo_id, filename)``, that a pipeline needs."""
+    if pipeline_name not in PIPELINE_MODELS:
+        raise NotImplementedError(f'Pipeline "{pipeline_name}" not implemented.')
+    model_classes, uses_vocabulary = PIPELINE_MODELS[pipeline_name]
+    files = [(m.HF_REPO_ID, name) for m in model_classes for name in m.HF_FILES]
+    if uses_vocabulary:
+        files.append((SimpleHTRModel.HF_REPO_ID, SimpleHTRModel.VOCABULARY_FILE))
+    return files
+
+
 def compute_predictions(
     pipeline_name: str,
     document,

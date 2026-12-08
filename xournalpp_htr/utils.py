@@ -1,7 +1,10 @@
 import argparse
 import os
 import subprocess
+import sys
 from pathlib import Path
+
+DEFAULT_PIPELINE = "2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab"
 
 
 def export_to_pdf_with_xournalpp(input_file: Path, output_file: Path) -> None:
@@ -55,11 +58,34 @@ def export_to_pdf_with_xournalpp(input_file: Path, output_file: Path) -> None:
     return output_file
 
 
+def child_env() -> dict[str, str]:
+    """Environment for starting system programs.
+
+    A PyInstaller binary puts its bundled libraries on ``LD_LIBRARY_PATH``;
+    system programs must not load those, so the original value is restored.
+    """
+    env = dict(os.environ)
+    if getattr(sys, "frozen", False):
+        original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original is None:
+            env.pop("LD_LIBRARY_PATH", None)
+        else:
+            env["LD_LIBRARY_PATH"] = original
+    return env
+
+
 def parse_arguments(cli_string: None | str = None):
-    """Parse arguments from command line."""
+    """Parse the arguments of ``xournalpp_htr run``."""
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_run_arguments(parser)
+    args = vars(parser.parse_args(cli_string.split() if cli_string else None))
+    return args
+
+
+def add_run_arguments(parser: argparse.ArgumentParser) -> None:
+    """Add the options of ``xournalpp_htr run`` to ``parser``."""
     parser.add_argument(
         "-if",
         "--input-file",
@@ -80,7 +106,7 @@ def parse_arguments(cli_string: None | str = None):
         "--pipeline",
         type=str,
         required=False,
-        default="2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab",
+        default=DEFAULT_PIPELINE,
         help="The pipeline to use for handwriting recognition.",
     )  # TODO: Introduce dummy pipeline called "test_lua_to_python"; TODO: Register pipelines somehow to allow choice keyword here; also add "none"; default to latest pipeline
     parser.add_argument(
@@ -108,8 +134,6 @@ def parse_arguments(cli_string: None | str = None):
         "scaling text to fill the bounding box. "
         "Useful with --show-predictions to reduce visual clutter.",
     )
-    args = vars(parser.parse_args(cli_string.split() if cli_string else None))
-    return args
 
 
 def get_env_variable(name: str, default=None):
