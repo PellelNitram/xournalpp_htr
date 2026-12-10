@@ -16,8 +16,10 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    # With a display, matplotlib would pick its Tk backend and crash.
-    excludes=['tkinter'],
+    # tkinter: with a display, matplotlib would pick its Tk backend and crash.
+    # hf_xet: optional download backend of huggingface_hub; plain HTTP is enough
+    # for our small models.
+    excludes=['tkinter', 'hf_xet'],
     noarchive=False,
     optimize=0,
 )
