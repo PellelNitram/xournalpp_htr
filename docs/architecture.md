@@ -162,7 +162,7 @@ convert their raw output before returning (see [ADR 005](ADRs/005_prediction_bou
 | `xournalpp` (CLI) | Exports `.xoj`/`.xopp` to PDF (Step 1) when `--input-pdf` is not given |
 | `beautifulsoup4` + `lxml` | Parses document XML |
 | `matplotlib` | Renders pages to images for HTR |
-| `opencv-python` | Image loading and processing |
+| `opencv-python-headless` | Image loading and processing |
 | `onnxruntime` | Runs word detection and text recognition models |
 | `pyctcdecode` | Beam search CTC decoding (`2026-10-05_yolo_detector_beam_vocab`) |
 | `scikit-learn` | DBSCAN clustering for line detection |
