@@ -5,9 +5,9 @@ download install, an aborted one with a wrong checksum, an update, an install
 with `--from-zip` and the uninstall. The release is served from local files.
 """
 
-import hashlib
 import os
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,6 +17,7 @@ from xournalpp_htr.installation import read_config
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 INSTALL_SH = REPOSITORY / "packaging" / "install.sh"
+PREPARE_RELEASE = REPOSITORY / "packaging" / "prepare_release.sh"
 ASSET = f"xournalpp-htr-linux-{platform.machine()}.zip"
 ZIP = REPOSITORY / "dist" / ASSET
 
@@ -43,15 +44,16 @@ class Sandbox:
         self.env["HOME"] = str(self.home)
         self.env["XOURNALPP_HTR_BASE_URL"] = self.releases.as_uri()
 
-    def publish(self, version: str, checksum: str) -> Path:
-        """A release as WP 6 will publish it; returns its `install.sh`."""
+    def publish(self, version: str, checksum: str | None = None) -> Path:
+        """A release, made like a published one; returns its `install.sh`."""
         release = self.releases / version
-        release.mkdir(parents=True)
-        (release / ASSET).symlink_to(ZIP)
-        (release / "SHA256SUMS").write_text(f"{checksum}  {ASSET}\n")
-        script = release / "install.sh"
-        script.write_text(INSTALL_SH.read_text().replace("__VERSION__", version, 1))
-        return script
+        subprocess.run(
+            [PREPARE_RELEASE, version, ZIP.parent, release],
+            check=True,
+        )
+        if checksum is not None:
+            (release / "SHA256SUMS").write_text(f"{checksum}  {ASSET}\n")
+        return release / "install.sh"
 
     def run(self, script: Path, *arguments: str) -> int:
         # Piped into bash, as with `curl ... | bash`.
@@ -80,16 +82,19 @@ def main() -> None:
     sys.stdout.reconfigure(line_buffering=True)  # keep order with install.sh
     if not ZIP.is_file():
         raise SystemExit(f"{ZIP} not found; run `make build-binary` first.")
-    with ZIP.open("rb") as file:
-        checksum = hashlib.file_digest(file, "sha256").hexdigest()
-
     with tempfile.TemporaryDirectory() as directory:
         sandbox = Sandbox(Path(directory))
 
         print("Install")
-        first = sandbox.publish("2000.01.0", checksum)
+        first = sandbox.publish("2000.01.0")
         check(sandbox.run(first) == 0, "install.sh succeeds")
         sandbox.check_install("2000.01.0")
+        binary = sandbox.share / "current" / "xournalpp_htr" / "xournalpp_htr"
+        printed = subprocess.check_output([binary, "--version"], text=True).strip()
+        # The version of the build, not the one of the fake release.
+        check(
+            bool(re.fullmatch(r"\S+ \([0-9a-f]{7,}\)", printed)), f"version {printed}"
+        )
 
         print("Wrong checksum")
         broken = sandbox.publish("2000.01.1", "0" * 64)
@@ -97,7 +102,7 @@ def main() -> None:
         sandbox.check_install("2000.01.0")
 
         print("Update")
-        second = sandbox.publish("2000.02.0", checksum)
+        second = sandbox.publish("2000.02.0")
         check(sandbox.run(second) == 0, "install.sh succeeds")
         sandbox.check_install("2000.02.0")
 
