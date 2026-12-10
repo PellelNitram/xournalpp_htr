@@ -10,6 +10,16 @@ local function quote(path)
   return "'" .. path:gsub("'", "'\\''") .. "'"
 end
 
+-- Render the open document to a new temporary PDF.
+local function export_to_temporary_pdf()
+  -- `app.export` picks the format from the extension, which `os.tmpname` lacks.
+  local name = os.tmpname()
+  local pdf = name .. ".pdf"
+  app.export({["outputFile"] = pdf})
+  os.remove(name)
+  return pdf
+end
+
 function save_file(path)
   if path:len() > 0 then
 
@@ -17,18 +27,26 @@ function save_file(path)
     local config = require "config"
 
     local input_file = app.getDocumentStructure()['xoppFilename']
+    local input_pdf = export_to_temporary_pdf()
     local command = quote(config.htr_executable) .. " run"
                     .. " -if " .. quote(input_file)
+                    .. " --input-pdf " .. quote(input_pdf)
                     .. " -of " .. quote(path)
+    -- Empty means the default pipeline.
+    if config.pipeline and config.pipeline ~= "" then
+      command = command .. " -p " .. quote(config.pipeline)
+    end
     if package.config:sub(1, 1) == "\\" then
       -- cmd.exe strips the outermost quotes of a command that has several.
       command = '"' .. command .. '"'
     end
 
     if config.debug_HTR_command then
+      -- The temporary PDF is kept, so that the command can be run by hand.
       print(command)
     else
       os.execute(command)
+      os.remove(input_pdf)
     end
 
   end
