@@ -1,0 +1,41 @@
+# Build and check the release binary (ADR 009). The logic is in the `make`
+# targets, which also run locally.
+name: Build binary
+
+on:
+  push:
+    branches:
+    - "master"
+  pull_request:
+    branches:
+    - "master"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+    - name: Check the plugin syntax
+      run: make check-plugin-syntax
+    - name: Build
+      run: make build-binary
+    - name: Smoke test
+      run: make smoke-test-binary
+    - name: Upload the zip
+      uses: actions/upload-artifact@v4
+      with:
+        name: xournalpp-htr-linux
+        path: dist/*.zip
+        if-no-files-found: error
+        compression-level: 0  # it is a zip already

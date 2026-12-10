@@ -296,6 +296,10 @@ Windows machines:
 | `make install-local` | `install.sh --from-zip dist/<zip>` (no download) |
 | `scripts/next_calver.sh` | Print the next CalVer tag (dry run of the release logic) |
 
+On Linux, `build-binary` and `check-plugin-syntax` run in an Ubuntu 20.04
+container (`packaging/linux_build.Dockerfile`), so they need Docker, as does the
+smoke test's clean container.
+
 Only the publishing steps (tagging, uploading release assets) need GitHub and
 stay CI-only.
 
