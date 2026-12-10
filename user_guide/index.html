@@ -1658,20 +1658,22 @@
 
 
 <h1 id="usage">Usage</h1>
-<p>The usage of the project is fairly simple. First, there is a Python script that performs the actual work &amp; is useful for headless operations like batch processing. Second, and probably much more useful for the average user, the Lua plugin can be used from within Xournal++ and invokes the aforementioned Python script under the hood.</p>
+<p>Most people use the Lua plugin from within Xournal++. The <code>xournalpp_htr</code>
+command behind it also works on its own, e.g. for batch processing.</p>
 <h2 id="the-lua-plugin">The Lua plugin</h2>
-<p>Details relevant for usage of the Lua plugin:</p>
 <ol>
-<li>Make sure to save your file in Xournal++ beforehand. The plugin will also let you know that you need to save your file first.</li>
-<li>After installation, navigate to <code>Plugin &gt; Xournal++ HTR</code> to invoke the plugin. Then select a filename and press <code>Save</code>. Lastly, wait a wee bit until the process is finished; the Xournal++ UI will block while the plugin applies HTR to your file. If you opened Xournal++ through a command-line, you can see progress bars that show the HTR process in real-time.</li>
+<li>Save your note in Xournal++. The plugin reminds you if you have not.</li>
+<li>Press <code>Ctrl+F1</code> or use <em>Plugin → Xournal++ HTR</em>, choose a file name and press
+   <code>Save</code>.</li>
+<li>Wait until the process has finished; Xournal++ does not respond meanwhile.
+   The result is a PDF of your note that you can search.</li>
 </ol>
-<p>Note: Currently, the Xournal++ HTR plugin requires you to use a nightly build of Xournal++ because it uses upstream Lua API features that are not yet part of the stable build. Using the officially provided Nightly AppImag, see <a href="https://xournalpp.github.io/installation/linux/">here</a>, is very convenient. The plugin has been tested with the following nightly Linux build of Xournal++:</p>
-<div class="highlight"><pre><span></span><code>xournalpp 1.2.3+dev (583a4e47)
-└──libgtk: 3.24.20
-</code></pre></div>
+<p>The plugin needs Xournal++ 1.2 or later. If you start Xournal++ from a terminal,
+you see the progress there.</p>
 <h2 id="the-command-line">The command line</h2>
-<p>The plugin calls the <code>xournalpp_htr</code> command, which can also be used on its own
-(prefix it with <code>uv run</code> in a developer installation):</p>
+<p>The plugin calls the <code>xournalpp_htr</code> command. A release installs it as
+<code>~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr</code>, which is not
+on your <code>PATH</code>; in a developer installation, use <code>uv run xournalpp_htr</code>.</p>
 <div class="highlight"><pre><span></span><code>xournalpp_htr<span class="w"> </span>run<span class="w"> </span>-if<span class="w"> </span>notes.xopp<span class="w"> </span>-of<span class="w"> </span>notes_searchable.pdf
 </code></pre></div>
 <p>The <code>-p</code>/<code>--pipeline</code> option selects the HTR pipeline. The plugin uses the
@@ -1679,7 +1681,7 @@ default pipeline unless you set <code>_M.pipeline</code> in the <code>config.lua
 installed plugin; fetch its models with <code>xournalpp_htr download -p &lt;pipeline&gt;</code>.</p>
 <p><code>--input-pdf</code> adds the text layer to a PDF of the document that you already
 have, which is what the plugin does. Without it, <code>run</code> renders the document with
-the <code>xournalpp</code> command.</p>
+the <code>xournalpp</code> command, which then has to be on your <code>PATH</code>.</p>
 <p>Other subcommands: <code>setup</code> installs the plugin (<code>setup --remove</code> removes it),
 <code>download</code> fetches a pipeline's models ahead of use and <code>doctor</code> checks the
 installation. <code>xournalpp_htr &lt;subcommand&gt; --help</code> lists the options.</p>
@@ -1705,7 +1707,7 @@ installation. <code>xournalpp_htr &lt;subcommand&gt; --help</code> lists the opt
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 08:08:03 GMT">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 15:53:47 GMT">December 10, 2026</span>
   </span>
 
     

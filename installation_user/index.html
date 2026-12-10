@@ -358,10 +358,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#linux" class="md-nav__link">
+  <a href="#install-on-linux" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Linux
+        Install on Linux
       
     </span>
   </a>
@@ -369,10 +369,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross-platform" class="md-nav__link">
+  <a href="#update" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cross-platform
+        Update
       
     </span>
   </a>
@@ -380,10 +380,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#after-installation" class="md-nav__link">
+  <a href="#uninstall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        After installation
+        Uninstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are installed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-specific-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A specific version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nightly-builds-for-testers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nightly builds for testers
       
     </span>
   </a>
@@ -1627,10 +1671,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#linux" class="md-nav__link">
+  <a href="#install-on-linux" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Linux
+        Install on Linux
       
     </span>
   </a>
@@ -1638,10 +1682,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#cross-platform" class="md-nav__link">
+  <a href="#update" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Cross-platform
+        Update
       
     </span>
   </a>
@@ -1649,10 +1693,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#after-installation" class="md-nav__link">
+  <a href="#uninstall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        After installation
+        Uninstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are installed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-specific-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A specific version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nightly-builds-for-testers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nightly builds for testers
       
     </span>
   </a>
@@ -1680,22 +1768,90 @@
 
 
 <h1 id="installation">Installation</h1>
-<p>This project consists of both the inference and training code. Most users will only be interested in the inference part, so that the below only comprises of the inference part that you need to execute the plugin from within Xournal++.</p>
-<p>The training part is optional and allows to help to train our own models which improve over time. This installation process is optional and detailed in <a href="../installation_developer/">the developer installation guide</a>.</p>
-<h2 id="linux">Linux</h2>
-<p>Run <code>bash INSTALL_LINUX.sh</code> from repository root directory.</p>
-<p>This script also installs the plugin with <code>uv run xournalpp_htr setup</code>, which can be run again at any time, e.g. to update the plugin.</p>
-<h2 id="cross-platform">Cross-platform</h2>
-<p>If you want to install the plugin manually, then execute the following commands:</p>
-<ol>
-<li>Install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</li>
-<li>Install all dependencies with <code>uv sync</code>.</li>
-<li>Install pre-commit hooks with: <code>uv run pre-commit install</code>.</li>
-<li>Install the plugin with <code>uv run xournalpp_htr setup</code>. It finds the plugin directory of your Xournal++ (native or Flatpak) and writes the plugin's <code>config.lua</code>. If it picks the wrong place, pass <code>--plugin-dir</code>, see the <a href="https://xournalpp.github.io/guide/file-locations/">file locations</a> in the Xournal++ manual. Snap Xournal++ is not supported in this developer installation.</li>
-<li>Ensure Xournal++ is on your <code>PATH</code>. See <a href="https://xournalpp.github.io/guide/file-locations/">here</a> for the binary location.</li>
-</ol>
-<h2 id="after-installation">After installation</h2>
-<p>Confirm that the installation worked by running <code>make tests-installation</code> from repository root directory, and check the plugin setup with <code>uv run xournalpp_htr doctor</code>.</p>
+<h2 id="install-on-linux">Install on Linux</h2>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p>Then restart Xournal++, open a saved note and press <code>Ctrl+F1</code> (or use the menu
+<em>Plugin → Xournal++ HTR</em>). See the <a href="../user_guide/">user guide</a>.</p>
+<p>You need:</p>
+<ul>
+<li><strong>Xournal++ 1.2 or later</strong>, installed natively, as Flatpak or as snap (tested
+  with 1.3.7 and 1.3.8). Start a snap Xournal++ once before installing.</li>
+<li>A 64-bit x86 system (<code>x86_64</code>) with glibc 2.28 or later, e.g. Ubuntu 20.04 or
+  newer.</li>
+<li><code>curl</code> and <code>unzip</code>.</li>
+</ul>
+<p>You do not need Python. The download is about 190 MB (460 MB unpacked). The
+handwriting recognition runs on your computer; the models (about 20 MB) are
+downloaded from Hugging Face on first use, or during installation for Flatpak.</p>
+<p>Other systems, including Windows, have no installer yet; you can
+<a href="../installation_developer/">install from source</a>.</p>
+<h2 id="update">Update</h2>
+<p>Run the install command again. It installs the latest release over the current
+one and keeps your settings.</p>
+<h2 id="uninstall">Uninstall</h2>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash<span class="w"> </span>-s<span class="w"> </span>--<span class="w"> </span>--uninstall
+</code></pre></div>
+<p>This removes the program and the plugin. Downloaded models are kept; the script
+prints where they are.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><code>doctor</code> checks the installation and says how to fix what is wrong. Please
+include its output in bug reports.</p>
+<div class="highlight"><pre><span></span><code>~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr<span class="w"> </span>doctor
+</code></pre></div>
+<p>If your Xournal++ keeps its plugins in an unusual place, give the installer its
+<code>plugins</code> folder (see
+<a href="https://xournalpp.github.io/guide/file-locations/">file locations</a> in the
+Xournal++ manual):</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash<span class="w"> </span>-s<span class="w"> </span>--<span class="w"> </span>--plugin-dir<span class="w"> </span>~/.config/xournalpp/plugins
+</code></pre></div>
+<p>Use the same option when you update or uninstall.</p>
+<h2 id="where-things-are-installed">Where things are installed</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program</td>
+<td><code>~/.local/share/xournalpp-htr/</code></td>
+</tr>
+<tr>
+<td>Plugin, native Xournal++</td>
+<td><code>~/.config/xournalpp/plugins/xournalpp_htr/</code></td>
+</tr>
+<tr>
+<td>Plugin, Flatpak</td>
+<td><code>~/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/plugins/xournalpp_htr/</code></td>
+</tr>
+<tr>
+<td>Plugin, snap</td>
+<td><code>~/snap/xournalpp/current/.config/xournalpp/plugins/xournalpp_htr/</code></td>
+</tr>
+<tr>
+<td>Second copy of the program, snap only</td>
+<td><code>~/snap/xournalpp/common/xournalpp-htr/</code></td>
+</tr>
+<tr>
+<td>Models</td>
+<td><code>~/.cache/huggingface/hub/</code>; Flatpak and snap use a cache in their own folders</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-specific-version">A specific version</h2>
+<p>Releases are published monthly, named <code>YYYY.MM.PATCH</code>, and listed on the
+<a href="https://github.com/PellelNitram/xournalpp_htr/releases">releases page</a>. Each has
+its own <code>install.sh</code>, which installs exactly that version, e.g. to go back:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/download/2026.12.0/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<h2 id="nightly-builds-for-testers">Nightly builds for testers</h2>
+<p><code>nightly</code> is built from the latest code and has had automated checks only:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+</code></pre></div>
+<p>The normal install command switches back to the latest release.</p>
 
 
 
@@ -1718,7 +1874,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 7, 2026 19:12:14 GMT">December 7, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 15:53:47 GMT">December 10, 2026</span>
   </span>
 
     
