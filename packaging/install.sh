@@ -18,6 +18,26 @@ need() {
   command -v "$1" >/dev/null || die "\`$1\` is required; please install it."
 }
 
+# The command on the user's PATH is a link into the installation.
+COMMAND_LINK="$HOME/.local/bin/xournalpp_htr"
+
+# Whether that link is ours, and not something else of the same name.
+is_our_link() {
+  [[ -L $COMMAND_LINK && $(readlink "$COMMAND_LINK") == "$1"/* ]]
+}
+
+link_command() {
+  local root="$1"
+  if [[ -e $COMMAND_LINK || -L $COMMAND_LINK ]] && ! is_our_link "$root"; then
+    echo "Note: $COMMAND_LINK exists and is not from this installer; left as it is."
+    return
+  fi
+  mkdir -p "$(dirname "$COMMAND_LINK")"
+  ln -sfn "$root/current/xournalpp_htr/xournalpp_htr" "$COMMAND_LINK"
+  [[ :$PATH: == *":$(dirname "$COMMAND_LINK"):"* ]] ||
+    echo "Note: add $(dirname "$COMMAND_LINK") to your PATH to use the \`xournalpp_htr\` command."
+}
+
 uninstall() {
   local root="$1" binary="$1/current/xournalpp_htr/xournalpp_htr"
   shift
@@ -25,6 +45,9 @@ uninstall() {
     "$binary" setup --remove "$@"
   else
     echo "No installed binary found; a plugin folder may be left in Xournal++."
+  fi
+  if is_our_link "$root"; then
+    rm "$COMMAND_LINK"
   fi
   rm -rf "$root"
   echo "Removed $root."
@@ -99,6 +122,8 @@ main() {
 
   # Remove older versions, now that the plugin no longer needs them.
   find "$root" -mindepth 1 -maxdepth 1 -type d ! -name "$version" ! -name '.new.*' -exec rm -rf {} +
+
+  link_command "$root"
 
   echo
   echo "Xournal++ HTR is installed. Restart Xournal++ and press Ctrl+F1 on a saved note."
