@@ -42,7 +42,9 @@ def export_to_pdf_with_xournalpp(input_file: Path, output_file: Path) -> None:
         raise ValueError(f'input file "{input_file}" does not exist.')
 
     command = f'xournalpp "{input_file}" -p "{output_file}"'
-    export_result = subprocess.run(command, shell=True, capture_output=True)
+    export_result = subprocess.run(
+        command, shell=True, capture_output=True, env=child_env()
+    )
 
     return_code_fail = export_result.returncode != 0
     stdout_fail = "PDF file successfully created" not in export_result.stderr.decode(
@@ -99,6 +101,14 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
         type=lambda p: Path(p).absolute(),
         required=True,
         help="Path to the output PDF file.",
+    )
+    parser.add_argument(
+        "--input-pdf",
+        type=lambda p: Path(p).absolute(),
+        required=False,
+        help="PDF rendering of the input file, e.g. made by the plugin. "
+        "The text layer is added to it. "
+        "Without it, the `xournalpp` command renders the input file.",
     )
     # v-- TODO: Make optional
     parser.add_argument(

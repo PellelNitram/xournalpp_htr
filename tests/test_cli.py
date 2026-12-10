@@ -15,7 +15,11 @@ from xournalpp_htr import cli, doctor, inference_models, models
 from xournalpp_htr import installation as inst
 from xournalpp_htr.documents import StrokesDocument
 from xournalpp_htr.download import cache_dirs
-from xournalpp_htr.utils import DEFAULT_PIPELINE, child_env
+from xournalpp_htr.utils import (
+    DEFAULT_PIPELINE,
+    child_env,
+    export_to_pdf_with_xournalpp,
+)
 
 
 @pytest.fixture
@@ -325,6 +329,58 @@ def test_run_end_to_end_on_wayland_without_x_display(
     assert result.returncode == 0, result.stderr
     with pymupdf.open(output) as pdf:
         assert pdf[0].get_text("words"), "the output has no text layer"
+
+
+def test_run_with_input_pdf_does_not_call_xournalpp(
+    get_path_to_minimal_test_data, tmp_path, monkeypatch
+):
+    rendered = tmp_path / "rendered.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page(width=612, height=792)
+        pdf.save(rendered)
+    monkeypatch.setattr(
+        "xournalpp_htr.shortcuts.export_to_pdf_with_xournalpp",
+        lambda *args: pytest.fail("xournalpp was called"),
+    )
+    monkeypatch.setattr(
+        "xournalpp_htr.shortcuts.compute_predictions",
+        lambda pipeline_name, document: {
+            0: [models.WordPrediction("hello", xmin=10, xmax=90, ymin=10, ymax=30)]
+        },
+    )
+    output = tmp_path / "searchable.pdf"
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(
+            ["run", "-if", str(get_path_to_minimal_test_data), "-of", str(output)]
+            + ["--input-pdf", str(rendered)]
+        )
+
+    assert exit_info.value.code == 0
+    with pymupdf.open(output) as pdf:
+        assert "hello" in pdf[0].get_text()
+
+
+def test_xournalpp_gets_the_original_library_path(tmp_path, monkeypatch):
+    # In the PyInstaller binary, `xournalpp` must not load the bundled libraries.
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle/_internal")
+    monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "/usr/local/lib")
+    environments = []
+
+    def fake_run(command, **kwargs):
+        environments.append(kwargs["env"])
+        (tmp_path / "out.pdf").touch()
+        return subprocess.CompletedProcess(
+            command, 0, stderr=b"PDF file successfully created"
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    (tmp_path / "in.xopp").touch()
+
+    export_to_pdf_with_xournalpp(tmp_path / "in.xopp", tmp_path / "out.pdf")
+
+    assert environments[0]["LD_LIBRARY_PATH"] == "/usr/local/lib"
 
 
 def test_child_env_restores_the_library_path(monkeypatch):
