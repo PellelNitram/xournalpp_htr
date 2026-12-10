@@ -36,12 +36,14 @@ class Sandbox:
         (self.home / ".config" / "xournalpp").mkdir(parents=True)
         self.share = self.home / ".local" / "share" / "xournalpp-htr"
         self.plugin = self.home / ".config/xournalpp/plugins/xournalpp_htr"
+        self.command = self.home / ".local" / "bin" / "xournalpp_htr"
         self.env = {
             key: value
             for key, value in os.environ.items()
             if not key.startswith(("XDG_", "HF_"))
         }
         self.env["HOME"] = str(self.home)
+        self.env["PATH"] = f"{self.command.parent}{os.pathsep}{self.env['PATH']}"
         self.env["XOURNALPP_HTR_BASE_URL"] = self.releases.as_uri()
 
     def publish(self, version: str, checksum: str | None = None) -> Path:
@@ -71,11 +73,20 @@ class Sandbox:
         executable = current / "xournalpp_htr" / "xournalpp_htr"
         configured = read_config(self.plugin / "config.lua")["htr_executable"]
         check(configured == str(executable), f"plugin calls {executable}")
+        # By name, as a user would: the link on PATH.
+        check(self.command.resolve() == executable.resolve(), "command is linked")
         # Only the native install: what else this machine has must not matter.
         doctor = subprocess.run(
-            [executable, "doctor", "--plugin-dir", self.plugin.parent], env=self.env
+            ["xournalpp_htr", "doctor", "--plugin-dir", self.plugin.parent],
+            env=self.env,
         )
         check(doctor.returncode == 0, "`doctor` passes")
+        setup = subprocess.run(["xournalpp_htr", "setup"], env=self.env)
+        again = read_config(self.plugin / "config.lua")["htr_executable"]
+        check(
+            setup.returncode == 0 and again == configured,
+            "`setup` through the link keeps the plugin's path",
+        )
 
 
 def main() -> None:
@@ -120,6 +131,14 @@ def main() -> None:
         check(sandbox.run(second, "--uninstall") == 0, "install.sh succeeds")
         check(not sandbox.share.exists(), "the binary is gone")
         check(not sandbox.plugin.exists(), "the plugin is gone")
+        check(not sandbox.command.is_symlink(), "the command link is gone")
+
+        print("Another `xournalpp_htr` on PATH")
+        sandbox.command.write_text("not ours")
+        check(sandbox.run(second) == 0, "install.sh succeeds")
+        check(sandbox.command.read_text() == "not ours", "it is not overwritten")
+        check(sandbox.run(second, "--uninstall") == 0, "uninstall succeeds")
+        check(sandbox.command.read_text() == "not ours", "it is not removed")
 
     print("Install test passed.")
 

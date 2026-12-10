@@ -44,8 +44,10 @@ prints where they are.
 include its output in bug reports.
 
 ```bash
-~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr doctor
+xournalpp_htr doctor
 ```
+
+If your shell does not find the command, add `~/.local/bin` to your `PATH`.
 
 If your Xournal++ keeps its plugins in an unusual place, give the installer its
 `plugins` folder (see
@@ -63,6 +65,7 @@ Use the same option when you update or uninstall.
 | What | Where |
 |---|---|
 | Program | `~/.local/share/xournalpp-htr/` |
+| The `xournalpp_htr` command | `~/.local/bin/xournalpp_htr`, a link to the program |
 | Plugin, native Xournal++ | `~/.config/xournalpp/plugins/xournalpp_htr/` |
 | Plugin, Flatpak | `~/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/plugins/xournalpp_htr/` |
 | Plugin, snap | `~/snap/xournalpp/current/.config/xournalpp/plugins/xournalpp_htr/` |
