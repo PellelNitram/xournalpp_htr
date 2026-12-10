@@ -32,6 +32,8 @@ jobs:
       run: make build-binary
     - name: Smoke test
       run: make smoke-test-binary
+    - name: Install test
+      run: make install-test
     - name: Upload the zip
       uses: actions/upload-artifact@v7
       with:

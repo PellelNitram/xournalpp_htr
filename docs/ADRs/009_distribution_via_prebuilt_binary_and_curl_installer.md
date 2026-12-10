@@ -131,6 +131,8 @@ lives in `xournalpp_htr setup` (same split as
 1. Detect OS and architecture; pick the matching zip.
 2. Download zip and checksum from the release, verify SHA256.
 3. Unpack to `~/.local/share/xournalpp-htr/<version>/`, symlink `current`.
+   `setup` writes the path through `current` into `config.lua`, so it stays
+   valid across updates; once `setup` succeeded, older versions are removed.
 4. Run `xournalpp_htr setup` (finds the plugin directory, copies the plugin,
    writes `config.lua`; see [Command-line interface](#command-line-interface)
    and [Flatpak and snap](#flatpak-and-snap)).
@@ -141,9 +143,10 @@ and identical on Windows, where `install.ps1` is an equally thin download
 script. `--uninstall` stays in the install script, since a running Windows
 executable cannot delete itself.
 
-Each release ships its own `install.sh`, and CI writes that release's version
-into it when publishing. A script therefore always installs the release it
-was downloaded from, and the URL alone picks the version:
+The script is `packaging/install.sh`. Each release ships its own copy, and CI
+writes that release's version into it when publishing. A script therefore
+always installs the release it was downloaded from, and the URL alone picks the
+version:
 
 | URL | Installs |
 |---|---|
