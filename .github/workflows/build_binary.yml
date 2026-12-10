@@ -33,9 +33,10 @@ jobs:
     - name: Smoke test
       run: make smoke-test-binary
     - name: Upload the zip
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
-        name: xournalpp-htr-linux
         path: dist/*.zip
+        # Upload the zip as it is, not wrapped in a second one. The artifact is
+        # then named like the file, which includes OS and architecture.
+        archive: false
         if-no-files-found: error
-        compression-level: 0  # it is a zip already
