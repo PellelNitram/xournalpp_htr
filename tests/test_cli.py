@@ -383,6 +383,18 @@ def test_xournalpp_gets_the_original_library_path(tmp_path, monkeypatch):
     assert environments[0]["LD_LIBRARY_PATH"] == "/usr/local/lib"
 
 
+def test_setup_points_the_plugin_at_the_current_link(frozen, tmp_path):
+    # The layout of `install.sh`: <root>/<version>/ and <root>/current.
+    root = tmp_path / "share"
+    version = root / "2026.12.0"
+    root.mkdir()
+    frozen.parent.parent.rename(version)
+    (root / "current").symlink_to(version.name)
+    sys.executable = str(version / "xournalpp_htr" / "xournalpp_htr")
+
+    assert inst.htr_executable() == root / "current/xournalpp_htr/xournalpp_htr"
+
+
 def test_child_env_restores_the_library_path(monkeypatch):
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle")

@@ -54,7 +54,7 @@ def is_frozen() -> bool:
 def htr_executable() -> Path:
     """The ``xournalpp_htr`` command the plugin shall call."""
     if is_frozen():
-        return Path(sys.executable)
+        return _through_current_link(Path(sys.executable))
     name = "xournalpp_htr.exe" if os.name == "nt" else "xournalpp_htr"
     # Not resolved: a venv's `python` is a symlink that leads out of the venv.
     executable = Path(sys.executable).absolute().parent / name
@@ -62,6 +62,18 @@ def htr_executable() -> Path:
         raise SetupError(
             f"{executable} does not exist. Install the package first, e.g. `uv sync`."
         )
+    return executable
+
+
+def _through_current_link(executable: Path) -> Path:
+    """The binary's path via the `current` symlink that `install.sh` makes.
+
+    That path stays valid when an update replaces the version folder.
+    """
+    bundle = executable.parent
+    current = bundle.parent.parent / "current" / bundle.name / executable.name
+    if current.is_file() and current.samefile(executable):
+        return current
     return executable
 
 

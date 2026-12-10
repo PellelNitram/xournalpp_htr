@@ -33,10 +33,18 @@ build-binary: build-image
 smoke-test-binary:
 	uv run python scripts/smoke_test_binary.py
 
+# Installs the locally built zip for your user, like a release.
+install-local:
+	bash packaging/install.sh --from-zip "dist/xournalpp-htr-linux-$$(uname -m).zip"
+
+# Installs, updates and uninstalls the zip in a throwaway home directory.
+install-test:
+	uv run python scripts/install_test.py
+
 run-pre-commit-hooks:
 	pre-commit run --all-files
 
 serve-data-annotation-tool:
 	uv run python -m http.server 8000 --directory tools/data_annotation_tool
 
-.PHONY: docs tests-installation tests-all tests-not-slow run-pre-commit-hooks serve-data-annotation-tool build-image check-plugin-syntax build-binary smoke-test-binary
+.PHONY: docs tests-installation tests-all tests-not-slow run-pre-commit-hooks serve-data-annotation-tool build-image check-plugin-syntax build-binary smoke-test-binary install-local install-test
