@@ -1,10 +1,14 @@
 """The `xournalpp_htr` command: plugin installation, download and doctor."""
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import matplotlib
 import numpy as np
+import pymupdf
 import pytest
 
 from xournalpp_htr import cli, doctor, inference_models, models
@@ -267,6 +271,60 @@ def test_declared_files_match_what_the_model_fetches(
         model_class.from_pretrained()
 
     assert tuple(fetched) == model_class.HF_FILES
+
+
+def test_run_uses_a_backend_that_needs_no_display(monkeypatch):
+    backends = []
+    monkeypatch.setattr(
+        "xournalpp_htr.shortcuts.export_xournalpp_to_pdf_with_htr",
+        lambda args: backends.append(matplotlib.get_backend().lower()),
+    )
+    previous = matplotlib.get_backend()
+    matplotlib.use("template")  # stands in for a backend that needs a display
+    try:
+        with pytest.raises(SystemExit):
+            cli.main(["run", "-if", "notes.xopp", "-of", "notes.pdf"])
+    finally:
+        matplotlib.use(previous)
+
+    assert backends == ["agg"]
+
+
+@pytest.mark.slow  # runs the default pipeline, which needs its models
+@pytest.mark.skipif(os.name == "nt", reason="the `xournalpp` stub is a shell script")
+def test_run_end_to_end_on_wayland_without_x_display(
+    get_path_to_minimal_test_data, tmp_path
+):
+    """The conditions inside Flatpak Xournal++ on Wayland (issue #201)."""
+    exported = tmp_path / "exported.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page(width=612, height=792)
+        pdf.save(exported)
+    # Stands in for `xournalpp <input> -p <output>`.
+    stub = tmp_path / "xournalpp"
+    stub.write_text(
+        f'#!/bin/sh\ncp "{exported}" "$3" && echo "PDF file successfully created" >&2\n'
+    )
+    stub.chmod(0o755)
+
+    env = dict(os.environ)
+    env.pop("DISPLAY", None)
+    env.pop("MPLBACKEND", None)
+    env["WAYLAND_DISPLAY"] = "wayland-0"
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
+    output = tmp_path / "searchable.pdf"
+
+    result = subprocess.run(
+        [sys.executable, "-m", "xournalpp_htr", "run"]
+        + ["-if", str(get_path_to_minimal_test_data), "-of", str(output)],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    with pymupdf.open(output) as pdf:
+        assert pdf[0].get_text("words"), "the output has no text layer"
 
 
 def test_child_env_restores_the_library_path(monkeypatch):

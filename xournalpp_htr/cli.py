@@ -20,6 +20,12 @@ def get_version() -> str:
 
 
 def command_run(args: dict) -> int:
+    import matplotlib
+
+    # `run` only writes files. A windowing backend would crash where there is no
+    # usable X display, e.g. in Flatpak Xournal++ on Wayland.
+    matplotlib.use("Agg")
+
     from xournalpp_htr.shortcuts import export_xournalpp_to_pdf_with_htr
 
     export_xournalpp_to_pdf_with_htr(args)
