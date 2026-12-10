@@ -1,0 +1,42 @@
+# Build and check the release binary (ADR 009). The logic is in the `make`
+# targets, which also run locally.
+name: Build binary
+
+on:
+  push:
+    branches:
+    - "master"
+  pull_request:
+    branches:
+    - "master"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+    - name: Check the plugin syntax
+      run: make check-plugin-syntax
+    - name: Build
+      run: make build-binary
+    - name: Smoke test
+      run: make smoke-test-binary
+    - name: Upload the zip
+      uses: actions/upload-artifact@v7
+      with:
+        path: dist/*.zip
+        # Upload the zip as it is, not wrapped in a second one. The artifact is
+        # then named like the file, which includes OS and architecture.
+        archive: false
+        if-no-files-found: error
