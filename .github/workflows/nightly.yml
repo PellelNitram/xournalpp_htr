@@ -1,0 +1,42 @@
+# Build every push to `master` and, if the checks pass, replace the `nightly`
+# pre-release with it (ADR 009).
+name: Nightly
+
+on:
+  push:
+    branches:
+    - "master"
+
+# A newer push supersedes a running one, so `nightly` never goes back in time.
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build_binary.yml
+    with:
+      version: nightly
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: xournalpp-htr-*.zip
+        path: dist
+        merge-multiple: true
+        skip-decompress: true  # the artifact is the release zip itself
+    - name: Publish
+      run: |
+        packaging/prepare_release.sh nightly dist dist/release
+        packaging/publish_release.sh nightly dist/release
