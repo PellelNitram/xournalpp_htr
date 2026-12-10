@@ -1,0 +1,60 @@
+# Publish a release `YYYY.MM.PATCH` (ADR 009): monthly, or on demand with the
+# "Run workflow" button. Does nothing without commits since the last release.
+name: Release
+
+on:
+  schedule:
+  - cron: "17 3 1 * *"  # 1st of the month, UTC
+  workflow_dispatch:
+
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    # The button offers every branch; releases come from `master` only.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # all tags and the commits since them
+    - id: next
+      run: |
+        version=$(scripts/next_calver.sh)
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    if: needs.version.outputs.version != ''
+    uses: ./.github/workflows/build_binary.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # the previous tag, for the release notes
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: xournalpp-htr-*.zip
+        path: dist
+        merge-multiple: true
+        skip-decompress: true  # the artifact is the release zip itself
+    - name: Publish
+      run: |
+        packaging/prepare_release.sh "$VERSION" dist dist/release
+        packaging/publish_release.sh "$VERSION" dist/release

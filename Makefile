@@ -15,6 +15,8 @@ tests-docker:
 
 # The release binary (ADR 009). Linux only for now; needs Docker.
 BUILD_IMAGE = xournalpp-htr-build
+# Embedded in the binary, with the commit; the release workflows set it.
+RELEASE_VERSION ?= dev
 
 build-image:
 	docker build -t $(BUILD_IMAGE) - < packaging/linux_build.Dockerfile
@@ -28,6 +30,7 @@ build-binary: build-image
 		-v "$(CURDIR):/src:ro" -v "$(CURDIR)/dist:/out" \
 		-e HOME=/tmp -e UV_PROJECT_ENVIRONMENT=/tmp/venv \
 		-e UV_PYTHON=3.11 -e UV_PYTHON_PREFERENCE=only-managed \
+		-e RELEASE_VERSION="$(RELEASE_VERSION)" -e COMMIT="$$(git rev-parse --short=7 HEAD)" \
 		$(BUILD_IMAGE) bash /src/packaging/build_linux.sh
 
 smoke-test-binary:

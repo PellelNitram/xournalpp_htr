@@ -11,6 +11,9 @@ cd /src
 cp -r pyproject.toml uv.lock README.md xournalpp_htr.spec xournalpp_htr plugin /tmp/source/
 cd /tmp/source
 
+# What `--version` and `doctor` print, so that bug reports name the exact build.
+printf 'VERSION = "%s"\nCOMMIT = "%s"\n' "$RELEASE_VERSION" "$COMMIT" >xournalpp_htr/_version.py
+
 uv sync --frozen --no-dev --group build --no-editable
 "$UV_PROJECT_ENVIRONMENT/bin/pyinstaller" --noconfirm --log-level WARN xournalpp_htr.spec
 

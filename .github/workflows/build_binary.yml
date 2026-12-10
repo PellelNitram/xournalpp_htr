@@ -1,14 +1,18 @@
 # Build and check the release binary (ADR 009). The logic is in the `make`
-# targets, which also run locally.
+# targets, which also run locally. Runs on pull requests; `nightly.yml` and
+# `release.yml` call it for what they publish.
 name: Build binary
 
 on:
-  push:
-    branches:
-    - "master"
   pull_request:
     branches:
     - "master"
+  workflow_call:
+    inputs:
+      version:
+        description: Version to embed in the binary.
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -21,6 +25,8 @@ jobs:
         os: [ubuntu-latest]
 
     runs-on: ${{ matrix.os }}
+    env:
+      RELEASE_VERSION: ${{ inputs.version || 'dev' }}
 
     steps:
     - uses: actions/checkout@v4

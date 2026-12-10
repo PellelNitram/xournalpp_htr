@@ -13,10 +13,16 @@ from xournalpp_htr.utils import DEFAULT_PIPELINE, add_run_arguments
 
 
 def get_version() -> str:
+    """Release and commit of the binary, or the package version otherwise."""
     try:
-        return version("xournalpp-htr")
-    except PackageNotFoundError:
-        return "unknown"
+        # Written by the build of the binary.
+        from xournalpp_htr._version import COMMIT, VERSION
+    except ImportError:
+        try:
+            return version("xournalpp-htr")
+        except PackageNotFoundError:
+            return "unknown"
+    return f"{VERSION} ({COMMIT})"
 
 
 def command_run(args: dict) -> int:

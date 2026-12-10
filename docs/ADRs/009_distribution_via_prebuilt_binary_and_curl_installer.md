@@ -240,8 +240,8 @@ pass.
   a git tag. The release job creates the tag `2026.12.0` on the exact commit
   it built, so `git checkout 2026.12.0` restores that code.
 - **Version inside the binary**: before PyInstaller runs, the build writes the
-  version and commit SHA into `xournalpp_htr/_version.py` (or `hatch-vcs`
-  derives it from the git tag). `xournalpp_htr --version` and `doctor` print
+  version (`dev` for pull requests and local builds) and commit SHA into
+  `xournalpp_htr/_version.py` of its working copy. `xournalpp_htr --version` and `doctor` print
   e.g. `2026.12.0 (a1b2c3d)`, so bug reports name the exact build. For
   `nightly`, whose tag moves on every push, this SHA (also in the release
   notes) is the only stable link to the code.
