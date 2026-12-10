@@ -4,6 +4,17 @@ Developing [handwritten text recognition](https://en.wikipedia.org/wiki/Handwrit
 
 *Your contributions are greatly appreciated!*
 
+## Install
+
+On Linux, with Xournal++ 1.2 or later:
+
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash
+```
+
+Then restart Xournal++ and press `Ctrl+F1` on a saved note. Requirements, update
+and uninstall: [installation](installation_user.md).
+
 ## Xournal++ HTR in 90 seconds
 
 <div align="center">

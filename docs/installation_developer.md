@@ -1,7 +1,29 @@
 # Development installation
 
-1. Perform the same installation steps as described in the [user installation manual](installation_user.md).
-2. Then, install developer dependencies: `uv sync --extra dev`.
+This is the installation from source, with the inference and training code. To
+only use the plugin on Linux, [install a release](installation_user.md) instead.
+
+## Linux
+
+Clone the repository and run `bash INSTALL_LINUX.sh` from its root directory.
+The script also installs the plugin with `uv run xournalpp_htr setup`, which can
+be run again at any time, e.g. to update the plugin.
+
+## Cross-platform
+
+To install manually, execute the following in the cloned repository:
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Install all dependencies with `uv sync`.
+3. Install pre-commit hooks with: `uv run pre-commit install`.
+4. Install the plugin with `uv run xournalpp_htr setup`. It finds the plugin directory of your Xournal++ (native or Flatpak) and writes the plugin's `config.lua`. If it picks the wrong place, pass `--plugin-dir`, see the [file locations](https://xournalpp.github.io/guide/file-locations/) in the Xournal++ manual. Snap Xournal++ is not supported in this developer installation.
+5. Ensure Xournal++ is on your `PATH`. See [here](https://xournalpp.github.io/guide/file-locations/) for the binary location.
+
+## After installation
+
+Confirm that the installation worked by running `make tests-installation` from
+the repository root directory, and check the plugin setup with
+`uv run xournalpp_htr doctor`. Jupyter comes with `uv sync --extra dev`.
 
 ## Building the release binary
 

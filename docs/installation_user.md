@@ -1,25 +1,90 @@
 # Installation
 
-This project consists of both the inference and training code. Most users will only be interested in the inference part, so that the below only comprises of the inference part that you need to execute the plugin from within Xournal++.
+## Install on Linux
 
-The training part is optional and allows to help to train our own models which improve over time. This installation process is optional and detailed in [the developer installation guide](installation_developer.md).
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash
+```
 
-## Linux
+Then restart Xournal++, open a saved note and press `Ctrl+F1` (or use the menu
+*Plugin → Xournal++ HTR*). See the [user guide](user_guide.md).
 
-Run `bash INSTALL_LINUX.sh` from repository root directory.
+You need:
 
-This script also installs the plugin with `uv run xournalpp_htr setup`, which can be run again at any time, e.g. to update the plugin.
+- **Xournal++ 1.2 or later**, installed natively, as Flatpak or as snap (tested
+  with 1.3.7 and 1.3.8). Start a snap Xournal++ once before installing.
+- A 64-bit x86 system (`x86_64`) with glibc 2.28 or later, e.g. Ubuntu 20.04 or
+  newer.
+- `curl` and `unzip`.
 
-## Cross-platform
+You do not need Python. The download is about 190 MB (460 MB unpacked). The
+handwriting recognition runs on your computer; the models (about 20 MB) are
+downloaded from Hugging Face on first use, or during installation for Flatpak.
 
-If you want to install the plugin manually, then execute the following commands:
+Other systems, including Windows, have no installer yet; you can
+[install from source](installation_developer.md).
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install all dependencies with `uv sync`.
-3. Install pre-commit hooks with: `uv run pre-commit install`.
-4. Install the plugin with `uv run xournalpp_htr setup`. It finds the plugin directory of your Xournal++ (native or Flatpak) and writes the plugin's `config.lua`. If it picks the wrong place, pass `--plugin-dir`, see the [file locations](https://xournalpp.github.io/guide/file-locations/) in the Xournal++ manual. Snap Xournal++ is not supported in this developer installation.
-5. Ensure Xournal++ is on your `PATH`. See [here](https://xournalpp.github.io/guide/file-locations/) for the binary location.
+## Update
 
-## After installation
+Run the install command again. It installs the latest release over the current
+one and keeps your settings.
 
-Confirm that the installation worked by running `make tests-installation` from repository root directory, and check the plugin setup with `uv run xournalpp_htr doctor`.
+## Uninstall
+
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash -s -- --uninstall
+```
+
+This removes the program and the plugin. Downloaded models are kept; the script
+prints where they are.
+
+## Troubleshooting
+
+`doctor` checks the installation and says how to fix what is wrong. Please
+include its output in bug reports.
+
+```bash
+~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr doctor
+```
+
+If your Xournal++ keeps its plugins in an unusual place, give the installer its
+`plugins` folder (see
+[file locations](https://xournalpp.github.io/guide/file-locations/) in the
+Xournal++ manual):
+
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash -s -- --plugin-dir ~/.config/xournalpp/plugins
+```
+
+Use the same option when you update or uninstall.
+
+## Where things are installed
+
+| What | Where |
+|---|---|
+| Program | `~/.local/share/xournalpp-htr/` |
+| Plugin, native Xournal++ | `~/.config/xournalpp/plugins/xournalpp_htr/` |
+| Plugin, Flatpak | `~/.var/app/com.github.xournalpp.xournalpp/config/xournalpp/plugins/xournalpp_htr/` |
+| Plugin, snap | `~/snap/xournalpp/current/.config/xournalpp/plugins/xournalpp_htr/` |
+| Second copy of the program, snap only | `~/snap/xournalpp/common/xournalpp-htr/` |
+| Models | `~/.cache/huggingface/hub/`; Flatpak and snap use a cache in their own folders |
+
+## A specific version
+
+Releases are published monthly, named `YYYY.MM.PATCH`, and listed on the
+[releases page](https://github.com/PellelNitram/xournalpp_htr/releases). Each has
+its own `install.sh`, which installs exactly that version, e.g. to go back:
+
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/2026.12.0/install.sh | bash
+```
+
+## Nightly builds for testers
+
+`nightly` is built from the latest code and has had automated checks only:
+
+```bash
+curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh | bash
+```
+
+The normal install command switches back to the latest release.
