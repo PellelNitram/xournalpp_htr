@@ -1797,8 +1797,9 @@ prints where they are.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <p><code>doctor</code> checks the installation and says how to fix what is wrong. Please
 include its output in bug reports.</p>
-<div class="highlight"><pre><span></span><code>~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr<span class="w"> </span>doctor
+<div class="highlight"><pre><span></span><code>xournalpp_htr<span class="w"> </span>doctor
 </code></pre></div>
+<p>If your shell does not find the command, add <code>~/.local/bin</code> to your <code>PATH</code>.</p>
 <p>If your Xournal++ keeps its plugins in an unusual place, give the installer its
 <code>plugins</code> folder (see
 <a href="https://xournalpp.github.io/guide/file-locations/">file locations</a> in the
@@ -1818,6 +1819,10 @@ Xournal++ manual):</p>
 <tr>
 <td>Program</td>
 <td><code>~/.local/share/xournalpp-htr/</code></td>
+</tr>
+<tr>
+<td>The <code>xournalpp_htr</code> command</td>
+<td><code>~/.local/bin/xournalpp_htr</code>, a link to the program</td>
 </tr>
 <tr>
 <td>Plugin, native Xournal++</td>
@@ -1874,7 +1879,7 @@ its own <code>install.sh</code>, which installs exactly that version, e.g. to go
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 15:53:47 GMT">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 16:09:58 GMT">December 10, 2026</span>
   </span>
 
     
