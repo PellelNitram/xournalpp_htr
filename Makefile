@@ -1,5 +1,5 @@
 docs:
-	uv run mkdocs build --clean
+	uv run --group docs mkdocs build --clean
 
 tests-installation:
 	uv run pytest -v -k "installation"
