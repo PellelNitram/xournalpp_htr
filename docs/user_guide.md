@@ -25,8 +25,13 @@ The plugin calls the `xournalpp_htr` command, which can also be used on its own
 xournalpp_htr run -if notes.xopp -of notes_searchable.pdf
 ```
 
-The `-p`/`--pipeline` option selects the HTR pipeline. The Lua plugin always
-uses the default pipeline.
+The `-p`/`--pipeline` option selects the HTR pipeline. The plugin uses the
+default pipeline unless you set `_M.pipeline` in the `config.lua` of the
+installed plugin; fetch its models with `xournalpp_htr download -p <pipeline>`.
+
+`--input-pdf` adds the text layer to a PDF of the document that you already
+have, which is what the plugin does. Without it, `run` renders the document with
+the `xournalpp` command.
 
 Other subcommands: `setup` installs the plugin (`setup --remove` removes it),
 `download` fetches a pipeline's models ahead of use and `doctor` checks the

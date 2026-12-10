@@ -53,7 +53,7 @@ graph TD
     INPUT[".xoj / .xopp file"] --> PIPELINE["export_xournalpp_to_pdf_with_htr()"]
 
     subgraph "Step 1: Export"
-        PIPELINE --> S1["export_to_pdf_with_xournalpp()"]
+        PIPELINE --> S1["export_to_pdf_with_xournalpp()<br/>(skipped with --input-pdf)"]
         S1 -->|"xournalpp CLI"| TMP["Temporary PDF<br/>(no text layer)"]
     end
 
@@ -75,7 +75,7 @@ graph TD
 
 ### Step 1: Export to PDF
 
-`utils.export_to_pdf_with_xournalpp()` shells out to the `xournalpp` CLI to convert the input file into a temporary PDF. This preserves the original visual layout (drawings, backgrounds, etc.).
+The input file is converted into a temporary PDF, which preserves the original visual layout (drawings, backgrounds, etc.). The plugin does this itself with `app.export` and passes the PDF via `--input-pdf`. Without that option, `utils.export_to_pdf_with_xournalpp()` shells out to the `xournalpp` CLI.
 
 ### Step 2: HTR Predictions
 
@@ -159,10 +159,10 @@ convert their raw output before returning (see [ADR 005](ADRs/005_prediction_bou
 
 | Dependency | Purpose |
 |---|---|
-| `xournalpp` (CLI) | Exports `.xoj`/`.xopp` to PDF (Step 1) |
+| `xournalpp` (CLI) | Exports `.xoj`/`.xopp` to PDF (Step 1) when `--input-pdf` is not given |
 | `beautifulsoup4` + `lxml` | Parses document XML |
 | `matplotlib` | Renders pages to images for HTR |
-| `opencv-python` | Image loading and processing |
+| `opencv-python-headless` | Image loading and processing |
 | `onnxruntime` | Runs word detection and text recognition models |
 | `pyctcdecode` | Beam search CTC decoding (`2026-10-05_yolo_detector_beam_vocab`) |
 | `scikit-learn` | DBSCAN clustering for line detection |

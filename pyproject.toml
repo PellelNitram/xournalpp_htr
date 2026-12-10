@@ -8,15 +8,11 @@ dependencies = [
     "numpy",
     "beautifulsoup4",
     "matplotlib",
-    "opencv-python",
-    "pytest",
+    "opencv-python-headless",
     "lxml",
     "pymupdf",
     "tqdm",
-    "pre-commit",
     "pandas",
-    "gitpython",
-    "testcontainers>=4.14.1",
     "huggingface-hub",
     "scikit-learn",
     "onnxruntime",
@@ -34,6 +30,7 @@ hf = [
 # package; training a specific model pulls in that model's extra. There is
 # deliberately no umbrella `training` extra.
 training-word-detector = [
+    "gitpython",
     "torch",
     "torchvision",
     "tensorboard",
@@ -42,6 +39,7 @@ training-word-detector = [
     "hydra-core",
 ]
 training-simple-htr = [
+    "gitpython",
     "torch",
     "torchvision",
     "tensorboard",
@@ -51,6 +49,7 @@ training-simple-htr = [
     "english-words",  # build_vocabulary.py: general wordlist for lexicon-biased decoding
 ]
 training-simple-htr-ondb = [
+    "gitpython",
     "torch",
     "torchvision",
     "tensorboard",
@@ -60,6 +59,7 @@ training-simple-htr-ondb = [
     "english-words",  # build_vocabulary.py: general wordlist for lexicon-biased decoding
 ]
 training-online-htr = [
+    "gitpython",
     "torch",
     "torchvision",  # imported by training/data/datasets.py
     "tensorboard",
@@ -67,6 +67,7 @@ training-online-htr = [
     "hydra-core",
 ]
 training-word-detector-yolo = [
+    "gitpython",
     "torch",
     "torchvision",
     "ultralytics",
@@ -76,6 +77,7 @@ training-word-detector-yolo = [
     "onnx",
 ]
 training-word-detector-rf-detr = [
+    "gitpython",
     "torch",
     "torchvision",
     # rfdetr keeps its training and ONNX-export dependencies behind extras;
@@ -98,6 +100,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
+# Installed by `uv sync`, but not a dependency of the package.
+dev = [
+    "gitpython",
+    "pre-commit",
+    "pytest",
+    "testcontainers>=4.14.1",
+]
 docs = [
     "mkdocs",
     "mkdocs-material",

@@ -15,8 +15,9 @@ def export_xournalpp_to_pdf_with_htr(args: dict) -> None:
 
     :param args: Dictionary containing the following input parameters: `input_file' (Path; path to the input Xournal(++) file),
                  'prediction_image_dir' (Path or None; directory for storing prediction images (optional)), 'output_file'
-                 (Path; path to the output PDF file), 'pipeline' (str; name of the HTR pipeline to use for predictions) and
-                 `show_predictions` (bool; switch to render visible prediction texts in PDF instead of invisible texts).
+                 (Path; path to the output PDF file), 'pipeline' (str; name of the HTR pipeline to use for predictions),
+                 `show_predictions` (bool; switch to render visible prediction texts in PDF instead of invisible texts)
+                 and 'input_pdf' (Path or None; PDF rendering of the input file (optional), otherwise Xournal++ renders it).
     :returns: None
     """
 
@@ -33,13 +34,17 @@ def export_xournalpp_to_pdf_with_htr(args: dict) -> None:
     small_text = args["small_text"]
     pipeline = args["pipeline"]
 
-    output_file_tmp_noOCR = get_temporary_filename()
+    input_pdf = args.get("input_pdf")
 
     # Step 1: XOJ to PDF
     #
-    # First, turn test file from `xoj` into `pdf`.
+    # First, turn test file from `xoj` into `pdf`, unless the caller did so.
 
-    export_to_pdf_with_xournalpp(input_file, output_file_tmp_noOCR)
+    if input_pdf is None:
+        input_pdf = get_temporary_filename()
+        export_to_pdf_with_xournalpp(input_file, input_pdf)
+    elif not input_pdf.is_file():
+        raise ValueError(f'input PDF "{input_pdf}" does not exist.')
 
     # Step 2: Perform HTR predictions
 
@@ -54,7 +59,7 @@ def export_xournalpp_to_pdf_with_htr(args: dict) -> None:
 
     # Step 3: Store predictions in PDF
     write_predictions_to_PDF(
-        output_file_tmp_noOCR,
+        input_pdf,
         output_file,
         predictions,
         debug_htr,

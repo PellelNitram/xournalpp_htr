@@ -6519,21 +6519,17 @@ version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
-    { name = "gitpython" },
     { name = "huggingface-hub" },
     { name = "lxml" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "onnxruntime" },
-    { name = "opencv-python" },
+    { name = "opencv-python-headless" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
     { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
-    { name = "pre-commit" },
     { name = "pyctcdecode" },
     { name = "pymupdf" },
-    { name = "pytest" },
     { name = "scikit-learn" },
-    { name = "testcontainers" },
     { name = "tqdm" },
 ]
 
@@ -6548,6 +6544,7 @@ hf = [
     { name = "supabase" },
 ]
 training-online-htr = [
+    { name = "gitpython" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "onnx", version = "1.21.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
@@ -6557,6 +6554,7 @@ training-online-htr = [
 ]
 training-simple-htr = [
     { name = "english-words" },
+    { name = "gitpython" },
     { name = "gradio" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -6567,6 +6565,7 @@ training-simple-htr = [
 ]
 training-simple-htr-ondb = [
     { name = "english-words" },
+    { name = "gitpython" },
     { name = "gradio" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -6576,6 +6575,7 @@ training-simple-htr-ondb = [
     { name = "torchvision" },
 ]
 training-word-detector = [
+    { name = "gitpython" },
     { name = "gradio" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -6585,6 +6585,7 @@ training-word-detector = [
     { name = "torchvision" },
 ]
 training-word-detector-rf-detr = [
+    { name = "gitpython" },
     { name = "gradio" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -6595,6 +6596,7 @@ training-word-detector-rf-detr = [
     { name = "torchvision" },
 ]
 training-word-detector-yolo = [
+    { name = "gitpython" },
     { name = "gradio" },
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
@@ -6606,6 +6608,12 @@ training-word-detector-yolo = [
 ]
 
 [package.dev-dependencies]
+dev = [
+    { name = "gitpython" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "testcontainers" },
+]
 docs = [
     { name = "mkdocs" },
     { name = "mkdocs-git-revision-date-localized-plugin" },
@@ -6617,7 +6625,12 @@ requires-dist = [
     { name = "beautifulsoup4" },
     { name = "english-words", marker = "extra == 'training-simple-htr'" },
     { name = "english-words", marker = "extra == 'training-simple-htr-ondb'" },
-    { name = "gitpython" },
+    { name = "gitpython", marker = "extra == 'training-online-htr'" },
+    { name = "gitpython", marker = "extra == 'training-simple-htr'" },
+    { name = "gitpython", marker = "extra == 'training-simple-htr-ondb'" },
+    { name = "gitpython", marker = "extra == 'training-word-detector'" },
+    { name = "gitpython", marker = "extra == 'training-word-detector-rf-detr'" },
+    { name = "gitpython", marker = "extra == 'training-word-detector-yolo'" },
     { name = "gradio", marker = "extra == 'hf'" },
     { name = "gradio", marker = "extra == 'training-simple-htr'" },
     { name = "gradio", marker = "extra == 'training-simple-htr-ondb'" },
@@ -6642,13 +6655,11 @@ requires-dist = [
     { name = "onnx", marker = "extra == 'training-word-detector-rf-detr'" },
     { name = "onnx", marker = "extra == 'training-word-detector-yolo'" },
     { name = "onnxruntime" },
-    { name = "opencv-python" },
+    { name = "opencv-python-headless" },
     { name = "pandas" },
     { name = "pdf2image", marker = "extra == 'hf'" },
-    { name = "pre-commit" },
     { name = "pyctcdecode" },
     { name = "pymupdf" },
-    { name = "pytest" },
     { name = "python-dotenv", marker = "extra == 'hf'" },
     { name = "rfdetr", extras = ["train", "onnx"], marker = "extra == 'training-word-detector-rf-detr'" },
     { name = "scikit-learn" },
@@ -6659,7 +6670,6 @@ requires-dist = [
     { name = "tensorboard", marker = "extra == 'training-word-detector'" },
     { name = "tensorboard", marker = "extra == 'training-word-detector-rf-detr'" },
     { name = "tensorboard", marker = "extra == 'training-word-detector-yolo'" },
-    { name = "testcontainers", specifier = ">=4.14.1" },
     { name = "torch", marker = "extra == 'training-online-htr'", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch", marker = "extra == 'training-simple-htr'", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torch", marker = "extra == 'training-simple-htr-ondb'", index = "https://download.pytorch.org/whl/cu128" },
@@ -6678,6 +6688,12 @@ requires-dist = [
 provides-extras = ["hf", "training-word-detector", "training-simple-htr", "training-simple-htr-ondb", "training-online-htr", "training-word-detector-yolo", "training-word-detector-rf-detr", "dev"]
 
 [package.metadata.requires-dev]
+dev = [
+    { name = "gitpython" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "testcontainers", specifier = ">=4.14.1" },
+]
 docs = [
     { name = "mkdocs" },
     { name = "mkdocs-git-revision-date-localized-plugin" },

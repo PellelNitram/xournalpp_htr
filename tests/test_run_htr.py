@@ -31,7 +31,7 @@ def test_parse_arguments_full() -> None:
     parses a complete set of command-line arguments.
     """
     args = parse_arguments("-if input -of output -p dummy -pid dir -sp")
-    assert len(args) == 6
+    assert len(args) == 7
     assert args["input_file"].stem == "input"
     assert args["output_file"].stem == "output"
     assert args["pipeline"] == "dummy"
