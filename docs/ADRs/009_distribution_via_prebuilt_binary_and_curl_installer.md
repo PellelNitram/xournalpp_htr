@@ -136,7 +136,10 @@ lives in `xournalpp_htr setup` (same split as
 4. Run `xournalpp_htr setup` (finds the plugin directory, copies the plugin,
    writes `config.lua`; see [Command-line interface](#command-line-interface)
    and [Flatpak and snap](#flatpak-and-snap)).
-5. Print a success message and the shortcut (`Ctrl+F1`).
+5. Link `~/.local/bin/xournalpp_htr` to the binary, so that users can type
+   `xournalpp_htr`. A file or link of that name that the installer did not make
+   is left alone.
+6. Print a success message and the shortcut (`Ctrl+F1`).
 
 Configuration logic is Python, so it is unit-testable, shared with `doctor`,
 and identical on Windows, where `install.ps1` is an equally thin download

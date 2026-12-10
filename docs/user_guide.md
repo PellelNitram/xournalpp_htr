@@ -16,9 +16,8 @@ you see the progress there.
 
 ## The command line
 
-The plugin calls the `xournalpp_htr` command. A release installs it as
-`~/.local/share/xournalpp-htr/current/xournalpp_htr/xournalpp_htr`, which is not
-on your `PATH`; in a developer installation, use `uv run xournalpp_htr`.
+The plugin calls the `xournalpp_htr` command, which a release installs for you
+to use too; in a developer installation, use `uv run xournalpp_htr`.
 
 ```bash
 xournalpp_htr run -if notes.xopp -of notes_searchable.pdf
