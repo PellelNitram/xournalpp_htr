@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import matplotlib
 import numpy as np
 import pytest
 
@@ -267,6 +268,23 @@ def test_declared_files_match_what_the_model_fetches(
         model_class.from_pretrained()
 
     assert tuple(fetched) == model_class.HF_FILES
+
+
+def test_run_uses_a_backend_that_needs_no_display(monkeypatch):
+    backends = []
+    monkeypatch.setattr(
+        "xournalpp_htr.shortcuts.export_xournalpp_to_pdf_with_htr",
+        lambda args: backends.append(matplotlib.get_backend().lower()),
+    )
+    previous = matplotlib.get_backend()
+    matplotlib.use("template")  # stands in for a backend that needs a display
+    try:
+        with pytest.raises(SystemExit):
+            cli.main(["run", "-if", "notes.xopp", "-of", "notes.pdf"])
+    finally:
+        matplotlib.use(previous)
+
+    assert backends == ["agg"]
 
 
 def test_child_env_restores_the_library_path(monkeypatch):
