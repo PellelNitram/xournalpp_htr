@@ -100,6 +100,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
+build = [
+    "pyinstaller>=6.22.3",
+]
 # Installed by `uv sync`, but not a dependency of the package.
 dev = [
     "gitpython",
