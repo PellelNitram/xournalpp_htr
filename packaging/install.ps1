@@ -5,11 +5,12 @@ Install, update or uninstall the Xournal++ HTR binary on Windows (ADR 009).
 .DESCRIPTION
 This only fetches the files; `xournalpp_htr setup` does the configuration.
 
-  irm https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1 | iex
+  iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))
 
-Options (to pass them, run the downloaded script as a script block):
+(`irm` cannot be used: GitHub serves the file as binary, which it returns as bytes.)
+Options: run the downloaded script as a script block.
 
-  & ([scriptblock]::Create((irm <url of install.ps1>))) -Uninstall
+  & ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('<url of install.ps1>'))) -Uninstall
 
 .PARAMETER PluginDir
 The `plugins` folder of Xournal++, if it is not found by itself.
@@ -18,7 +19,8 @@ Install this local zip instead of downloading one.
 .PARAMETER Uninstall
 Remove the program and the plugin.
 .PARAMETER NoModifyPath
-Do not add the program to the PATH of your user.
+Do not add the program to the PATH of your user. Also set by the environment
+variable XOURNALPP_HTR_NO_MODIFY_PATH, which can be used without parameters.
 #>
 param(
   [string]$PluginDir = '',
@@ -68,6 +70,7 @@ function Invoke-Setup([string]$Exe, [string[]]$Arguments) {
 }
 
 function Main {
+  if ($env:XOURNALPP_HTR_NO_MODIFY_PATH) { $script:NoModifyPath = [switch]$true }
   $root = Join-Path $env:LOCALAPPDATA 'xournalpp-htr'
   $bin = Join-Path $root 'current\xournalpp_htr'
   $exe = Join-Path $bin 'xournalpp_htr.exe'

@@ -97,17 +97,9 @@ class Sandbox:
         modify_path: bool = False,
     ) -> int:
         if WINDOWS:
-            command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass"]
-            command += ["-File", str(script)]
-            if plugin_dir:
-                command += ["-PluginDir", str(plugin_dir)]
-            if from_zip:
-                command += ["-FromZip", str(from_zip)]
-            if uninstall:
-                command += ["-Uninstall"]
-            if not modify_path:
-                command += ["-NoModifyPath"]
-            return subprocess.run(command, env=self.env).returncode
+            return self.run_windows(
+                script, plugin_dir, from_zip, uninstall, modify_path
+            )
         arguments = []
         if plugin_dir:
             arguments += ["--plugin-dir", str(plugin_dir)]
@@ -119,6 +111,35 @@ class Sandbox:
         return subprocess.run(
             ["bash", "-s", "--", *arguments], input=script.read_bytes(), env=self.env
         ).returncode
+
+    def run_windows(self, script, plugin_dir, from_zip, uninstall, modify_path) -> int:
+        """Run `install.ps1` as the docs tell users: downloaded, not as a file.
+
+        The server sends it as binary, like GitHub does.
+        """
+        powershell = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass"]
+        arguments = []
+        if plugin_dir:
+            arguments += ["-PluginDir", f"'{plugin_dir}'"]
+        if uninstall:
+            arguments += ["-Uninstall"]
+        if not modify_path:
+            arguments += ["-NoModifyPath"]
+        if from_zip:  # a local file, `-File` as nothing is downloaded
+            file_arguments = ["-FromZip", str(from_zip), "-NoModifyPath"]
+            command = ["-File", str(script), *file_arguments]
+        else:
+            url = f"{self.env['XOURNALPP_HTR_BASE_URL']}/{script.parent.name}/{SCRIPT}"
+            download = f"(New-Object Net.WebClient).DownloadString('{url}')"
+            if arguments:
+                text = f"& ([scriptblock]::Create({download})) {' '.join(arguments)}"
+            else:
+                text = f"iex ({download})"  # the install command of the docs
+            command = ["-Command", text]
+        env = dict(self.env)
+        if not modify_path:
+            env["XOURNALPP_HTR_NO_MODIFY_PATH"] = "1"  # for the form without options
+        return subprocess.run(powershell + command, env=env).returncode
 
     def check_install(self, version: str) -> None:
         current = self.share / "current"
