@@ -124,3 +124,20 @@ a non-hidden folder in `$HOME`, which both sandboxes can write.
 Other Flatpak runtimes or remotes, Snap Xournal++ on other revisions, an AppImage
 (it is not sandboxed; PoC 1a ran it), output paths in hidden folders or on
 removable media, Windows (WP 8) and macOS.
+
+## Verified later (2026-12-11)
+
+The released `2026.12.1` was installed with `install.sh` on the machine of the
+PoC, next to a native Xournal++ 1.3.7, Flatpak 1.3.8 and snap 1.3.8 (revision
+126). `setup` did what this page requires: Flatpak got its models downloaded
+into its own cache, and snap got a copy of the binary in
+`~/snap/xournalpp/common/xournalpp-htr/`. In each of Flatpak and snap, the
+plugin was started from its menu entry in a nested X server, with a note and the
+output in a non-hidden folder of `$HOME`. Each wrote a PDF with a text layer
+(23 words) whose search hits sit on the right words; the snap downloaded its
+models on first use. `install.sh --uninstall` removed the plugin from all three
+and the snap copy of the binary.
+
+For Flatpak, the test display has to be set in the shell that runs
+`flatpak run`, as Flatpak chooses the X socket from the host's `DISPLAY`;
+`--env=DISPLAY=...` alone gave a black window.
