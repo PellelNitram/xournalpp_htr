@@ -413,6 +413,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-specific-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1726,6 +1737,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-specific-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1784,7 +1806,7 @@
 <p>You do not need Python. The download is about 190 MB (460 MB unpacked). The
 handwriting recognition runs on your computer; the models (about 20 MB) are
 downloaded from Hugging Face on first use, or during installation for Flatpak.</p>
-<p>Other systems, including Windows, have no installer yet; you can
+<p>Windows has <a href="#windows">its own installer</a>. Other systems have none yet; you can
 <a href="../installation_developer/">install from source</a>.</p>
 <h2 id="update">Update</h2>
 <p>Run the install command again. It installs the latest release over the current
@@ -1846,17 +1868,59 @@ Xournal++ manual):</p>
 </tr>
 </tbody>
 </table>
+<h2 id="windows">Windows</h2>
+<p>In a terminal (PowerShell or Command Prompt); no administrator rights needed:</p>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))"</span>
+</code></pre></div>
+<p>Then restart Xournal++, open a saved note and press <code>Ctrl+F1</code>. You need
+Xournal++ 1.2 or later and 64-bit Windows 10 or 11. The program is added to your
+<code>PATH</code>, so open a new terminal to use <code>xournalpp_htr</code>, e.g. <code>xournalpp_htr doctor</code>.</p>
+<p><strong>Update:</strong> run the install command again.</p>
+<p><strong>Uninstall:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"&amp; ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -Uninstall"</span>
+</code></pre></div>
+<p>To give the <code>plugins</code> folder of Xournal++ yourself, run the command in this form
+and use the same option when updating and uninstalling:</p>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"&amp; ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -PluginDir 'C:\path\to\plugins'"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program</td>
+<td><code>%LOCALAPPDATA%\xournalpp-htr\</code></td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td><code>%LOCALAPPDATA%\xournalpp\plugins\xournalpp_htr\</code></td>
+</tr>
+<tr>
+<td>Models</td>
+<td><code>%USERPROFILE%\.cache\huggingface\hub\</code></td>
+</tr>
+</tbody>
+</table>
+<p>Windows may warn about an unknown program the first time it runs; the build is
+not signed.</p>
 <h2 id="a-specific-version">A specific version</h2>
 <p>Releases are published monthly, named <code>YYYY.MM.PATCH</code>, and listed on the
 <a href="https://github.com/PellelNitram/xournalpp_htr/releases">releases page</a>. Each has
-its own <code>install.sh</code>, which installs exactly that version, e.g. to go back:</p>
+its own <code>install.sh</code> and <code>install.ps1</code>, which install exactly that version, e.g.
+to go back:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/download/2026.12.0/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
 </code></pre></div>
 <h2 id="nightly-builds-for-testers">Nightly builds for testers</h2>
 <p><code>nightly</code> is built from the latest code and has had automated checks only:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
 </code></pre></div>
-<p>The normal install command switches back to the latest release.</p>
+<p>The normal install command switches back to the latest release. On Windows, use
+the Windows install command with <code>releases/download/nightly/install.ps1</code> or
+<code>releases/download/&lt;version&gt;/install.ps1</code> in place of <code>releases/latest/download/install.ps1</code>.</p>
 
 
 
@@ -1879,7 +1943,7 @@ its own <code>install.sh</code>, which installs exactly that version, e.g. to go
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 16:09:58 GMT">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 20:28:06 GMT">December 11, 2026</span>
   </span>
 
     

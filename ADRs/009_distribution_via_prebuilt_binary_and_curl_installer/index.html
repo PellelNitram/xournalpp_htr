@@ -2189,7 +2189,8 @@ later without new entry points; <code>benchmark</code> is planned as WP 9.</p>
     ├── main.lua
     └── plugin.ini
 SHA256SUMS                     # checksums of the zips, checked by install.sh
-install.sh                     # (install.ps1 once Windows is supported)
+install.sh                     # Linux
+install.ps1                    # Windows
 </code></pre></div>
 <p><code>config.lua</code> is not shipped; <code>setup</code> writes it.</p>
 <p>PyInstaller bundles code, interpreter and libraries in one of two forms.
@@ -2508,7 +2509,7 @@ Each check runs on every OS of the matrix:</p>
 <td>Every build</td>
 </tr>
 <tr>
-<td>Install test: <code>install.sh --from-zip</code> (later <code>install.ps1</code>) on the clean runner, check plugin files, <code>config.lua</code> and binary path, run <code>xournalpp_htr doctor</code>, then <code>--uninstall</code></td>
+<td>Install test: <code>install.sh</code> or <code>install.ps1</code> (run as in the docs, from a local web server) on the clean runner, check plugin files, <code>config.lua</code> and binary path, run <code>xournalpp_htr doctor</code>, then <code>--uninstall</code></td>
 <td>Broken installer or <code>setup</code>, wrong paths</td>
 <td>Every build</td>
 </tr>
@@ -2577,10 +2578,27 @@ printed for manual removal):</p>
 <p><strong>Windows</strong> (from WP 8): <code>curl | bash</code> does not work there (no <code>bash</code>; under
 WSL it would install the Linux build, which the Windows Xournal++ cannot use).
 The PowerShell equivalent, also used for updates:</p>
-<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"irm https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1 | iex"</span>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))"</span>
 </code></pre></div>
-<p><code>irm</code> downloads the script and <code>iex</code> runs it. The uninstall syntax for
-<code>install.ps1</code> is settled in WP 8.</p>
+<p><code>WebClient.DownloadString</code> downloads the script as text and <code>iex</code> runs it. (The
+shorter <code>irm ... | iex</code> of uv does not work: GitHub serves release files as
+<code>application/octet-stream</code>, which <code>irm</code> returns as bytes.) A piped script cannot
+take options, so those go through a script block; this is also the uninstall
+syntax:</p>
+<div class="highlight"><pre><span></span><code><span class="n">powershell</span> <span class="n">-ExecutionPolicy</span> <span class="n">ByPass</span> <span class="n">-c</span> <span class="s2">"&amp; ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -Uninstall"</span>
+</code></pre></div>
+<p><code>install.ps1</code> does what <code>install.sh</code> does, with these differences:</p>
+<ul>
+<li>It unpacks to <code>%LOCALAPPDATA%\xournalpp-htr\&lt;version&gt;\</code>, and <code>current</code> is a
+  junction (a symlink needs more rights).</li>
+<li>Instead of a link in <code>~/.local/bin</code>, it adds <code>...\current\xournalpp_htr</code> to
+  the <code>PATH</code> of the user (not of the machine); <code>-NoModifyPath</code> or the
+  environment variable <code>XOURNALPP_HTR_NO_MODIFY_PATH</code> skips that, and
+  uninstalling removes the entry again.</li>
+<li>Options are <code>-PluginDir</code>, <code>-FromZip</code> and <code>-Uninstall</code>.</li>
+<li>Checksum and unpacking use .NET classes, as the PowerShell modules differ
+  between versions.</li>
+</ul>
 <p>Prerequisite: Xournal++ ≥ 1.2 is installed (native, Flatpak or snap); tested
 with 1.3.7 and 1.3.8.</p>
 <h2 id="xournal-dependency">Xournal++ dependency</h2>
@@ -2833,7 +2851,7 @@ otherwise it is closed:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 16:09:58 GMT">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 20:28:06 GMT">December 11, 2026</span>
   </span>
 
     

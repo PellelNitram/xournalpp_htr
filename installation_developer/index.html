@@ -1748,12 +1748,16 @@ the repository root directory, and check the plugin setup with
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>build-binary<span class="w">        </span><span class="c1"># dist/xournalpp-htr-linux-&lt;arch&gt;.zip</span>
 make<span class="w"> </span>smoke-test-binary<span class="w">   </span><span class="c1"># runs it in a container without Python and Xournal++</span>
 make<span class="w"> </span>install-test<span class="w">        </span><span class="c1"># installs, updates and uninstalls it in a temporary home</span>
+make<span class="w"> </span>tests-plugin<span class="w">        </span><span class="c1"># runs plugin/main.lua with a real Lua and a stub of Xournal++</span>
 </code></pre></div>
+<p>On Windows the same targets build and test the Windows zip directly, without
+Docker: you need <a href="https://docs.astral.sh/uv/">uv</a> and <code>make</code>. The smoke test
+cannot use a clean container there and runs on the machine itself.</p>
 <p><code>make install-local</code> installs the built zip for your own user, as a release
 would; the plugin then calls the binary instead of your checkout until you run
 <code>uv run xournalpp_htr setup</code> again. Undo it with
 <code>bash packaging/install.sh --uninstall</code>, which also removes the plugin.</p>
-<p>CI runs the same targets (except <code>install-local</code>) and <code>make check-plugin-syntax</code> on every pull request;
+<p>CI runs the same targets (except <code>install-local</code>) on Linux and Windows, and <code>make check-plugin-syntax</code> on Linux, on every pull request;
 the zip is attached to the workflow run
 (<a href="../ADRs/009_distribution_via_prebuilt_binary_and_curl_installer/">ADR 009</a>).</p>
 <h2 id="releases">Releases</h2>
@@ -1809,7 +1813,7 @@ for 60 days; re-enable the workflow on the <em>Actions</em> page then.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 10, 2026 15:53:47 GMT">December 10, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 20:28:06 GMT">December 11, 2026</span>
   </span>
 
     
