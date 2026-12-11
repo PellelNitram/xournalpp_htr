@@ -401,3 +401,12 @@ def test_child_env_restores_the_library_path(monkeypatch):
     monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", "/system")
 
     assert child_env()["LD_LIBRARY_PATH"] == "/system"
+
+
+def test_temporary_files_are_not_made_in_a_fixed_directory(monkeypatch, tmp_path):
+    # `/tmp` does not exist on Windows.
+    from xournalpp_htr import xio
+
+    monkeypatch.setattr(xio.tempfile, "tempdir", str(tmp_path))
+
+    assert xio.get_temporary_filename().parent == tmp_path
