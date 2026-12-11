@@ -24,6 +24,15 @@ local function export_to_temporary_pdf()
   return pdf
 end
 
+-- The log of the run, next to this plugin's `config.lua`.
+local function log_file()
+  local config_path = package.searchpath("config", package.path)
+  if not config_path then
+    return nil
+  end
+  return config_path:gsub("[^/\\]*$", "") .. "run.log"
+end
+
 function save_file(path)
   if path:len() > 0 then
 
@@ -36,6 +45,11 @@ function save_file(path)
                     .. " -if " .. quote(input_file)
                     .. " --input-pdf " .. quote(input_pdf)
                     .. " -of " .. quote(path)
+    -- Xournal++ has no console to show errors, so the run writes a log file.
+    local log = log_file()
+    if log then
+      command = command .. " --log-file " .. quote(log)
+    end
     -- Empty means the default pipeline.
     if config.pipeline and config.pipeline ~= "" then
       command = command .. " -p " .. quote(config.pipeline)
@@ -49,8 +63,16 @@ function save_file(path)
       -- The temporary PDF is kept, so that the command can be run by hand.
       print(command)
     else
-      os.execute(command)
+      -- Lua 5.1 and LuaJIT give the exit code, Lua 5.2 and later `true` or `nil`.
+      local result = os.execute(command)
       os.remove(input_pdf)
+      if result ~= true and result ~= 0 then
+        app.openDialog(
+          "Xournal++ HTR failed, so there is no searchable PDF.\n\n"
+          .. "What went wrong: " .. (log or "run `xournalpp_htr doctor`")
+          .. "\nOr run `xournalpp_htr doctor` in a terminal.",
+          {"Ok"}, "", true)
+      end
     end
 
   end

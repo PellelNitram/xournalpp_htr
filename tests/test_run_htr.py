@@ -31,12 +31,13 @@ def test_parse_arguments_full() -> None:
     parses a complete set of command-line arguments.
     """
     args = parse_arguments("-if input -of output -p dummy -pid dir -sp")
-    assert len(args) == 7
+    assert len(args) == 8
     assert args["input_file"].stem == "input"
     assert args["output_file"].stem == "output"
     assert args["pipeline"] == "dummy"
     assert args["prediction_image_dir"].stem == "dir"
     assert args["show_predictions"]
+    assert args["log_file"] is None
 
 
 def test_main(get_path_to_minimal_test_data: Path, tmp_path: Path) -> None:

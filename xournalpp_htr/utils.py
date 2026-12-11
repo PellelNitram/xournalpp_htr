@@ -120,6 +120,13 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
         help="The pipeline to use for handwriting recognition.",
     )  # TODO: Introduce dummy pipeline called "test_lua_to_python"; TODO: Register pipelines somehow to allow choice keyword here; also add "none"; default to latest pipeline
     parser.add_argument(
+        "--log-file",
+        type=lambda p: Path(p).absolute(),
+        required=False,
+        help="Also write the output of this run, and any error, to this file, "
+        "replacing its content. The plugin sets it, as Xournal++ has no console.",
+    )
+    parser.add_argument(
         "-pid",
         "--prediction-image-dir",
         type=lambda p: Path(p).absolute(),
