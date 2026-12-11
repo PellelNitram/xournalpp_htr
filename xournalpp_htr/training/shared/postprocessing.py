@@ -10,7 +10,6 @@ from typing import List
 
 import cv2
 import numpy as np
-from sklearn.cluster import DBSCAN
 
 from xournalpp_htr.training.shared.bounding_box import BoundingBox
 
@@ -124,16 +123,45 @@ def compute_dist_mat(aabbs: List[BoundingBox]) -> np.ndarray:
     return dists
 
 
+def dbscan(dists: np.ndarray, eps: float, min_samples: int) -> np.ndarray:
+    """DBSCAN on a matrix of distances; returns the cluster of each point, -1 for noise.
+
+    Gives the same labels as ``sklearn.cluster.DBSCAN(metric="precomputed")``, which
+    is not a dependency of inference: it would add `scipy` and `pandas`, about 100 MB
+    in the released binary. A point is a core point if at least ``min_samples`` points
+    (itself included) are within ``eps``.
+    """
+    neighbors = [np.flatnonzero(row <= eps) for row in dists]
+    is_core = [len(found) >= min_samples for found in neighbors]
+    labels = np.full(len(dists), -1)
+    next_label = 0
+    for start in range(len(dists)):
+        if labels[start] != -1 or not is_core[start]:
+            continue
+        labels[start] = next_label
+        stack = [start]
+        while stack:
+            point = stack.pop()
+            if not is_core[point]:
+                continue  # a border point joins the cluster but does not extend it
+            for neighbor in neighbors[point]:
+                if labels[neighbor] == -1:
+                    labels[neighbor] = next_label
+                    stack.append(neighbor)
+        next_label += 1
+    return labels
+
+
 def cluster_aabbs(aabbs: List[BoundingBox]) -> List[BoundingBox]:
     """Cluster aabbs with DBSCAN on the Jaccard distance between boxes."""
     if len(aabbs) < 2:
         return aabbs
 
     dists = compute_dist_mat(aabbs)
-    clustering = DBSCAN(eps=0.7, min_samples=3, metric="precomputed").fit(dists)
+    labels = dbscan(dists, eps=0.7, min_samples=3)
 
     clusters = defaultdict(list)
-    for i, c in enumerate(clustering.labels_):
+    for i, c in enumerate(labels):
         if c == -1:
             continue
         clusters[c].append(aabbs[i])

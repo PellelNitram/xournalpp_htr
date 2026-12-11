@@ -10,6 +10,7 @@ from xournalpp_htr.training.shared.postprocessing import (
     cluster_aabbs,
     compute_iou,
     compute_scale_down,
+    dbscan,
     decode,
     normalize_image_transform,
 )
@@ -117,3 +118,24 @@ def test_cluster_aabbs_merges_overlapping_group():
     clustered = cluster_aabbs(boxes)
     assert len(clustered) == 1
     assert clustered[0].x_min == pytest.approx(0.2, abs=0.21)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_dbscan_gives_the_labels_of_scikit_learn(seed):
+    # `scikit-learn` is a test dependency only, as inference does not need it.
+    cluster = pytest.importorskip("sklearn.cluster")
+    rng = np.random.default_rng(seed)
+    n = int(rng.integers(2, 60))
+    # Distances like those of boxes: in [0, 1], 0 on the diagonal, symmetric.
+    points = rng.random((n, 2)) * rng.choice([0.5, 2, 6])
+    dists = np.minimum(1.0, np.linalg.norm(points[:, None] - points[None], axis=-1))
+    if seed % 2:  # many distances exactly at `eps`, which counts as a neighbour
+        dists = np.round(dists * 4) / 4
+    eps = float(rng.choice([0.25, 0.5, 0.75]))
+    min_samples = int(rng.integers(1, 6))
+
+    expected = cluster.DBSCAN(
+        eps=eps, min_samples=min_samples, metric="precomputed"
+    ).fit(dists)
+
+    np.testing.assert_array_equal(dbscan(dists, eps, min_samples), expected.labels_)

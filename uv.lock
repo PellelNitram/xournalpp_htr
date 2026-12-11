@@ -6663,11 +6663,8 @@ dependencies = [
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "opencv-python-headless" },
-    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
-    { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "pyctcdecode" },
     { name = "pymupdf" },
-    { name = "scikit-learn" },
     { name = "tqdm" },
 ]
 
@@ -6686,6 +6683,8 @@ training-online-htr = [
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "onnx", version = "1.21.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "tensorboard" },
     { name = "torch" },
     { name = "torchvision" },
@@ -6708,6 +6707,9 @@ training-simple-htr-ondb = [
     { name = "hydra-core" },
     { name = "onnx", version = "1.19.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "onnx", version = "1.21.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
+    { name = "scikit-learn" },
     { name = "tensorboard" },
     { name = "torch" },
     { name = "torchvision" },
@@ -6752,8 +6754,11 @@ build = [
 dev = [
     { name = "gitpython" },
     { name = "lupa" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "pandas", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "pre-commit" },
     { name = "pytest" },
+    { name = "scikit-learn" },
     { name = "testcontainers" },
 ]
 docs = [
@@ -6798,13 +6803,14 @@ requires-dist = [
     { name = "onnx", marker = "extra == 'training-word-detector-yolo'" },
     { name = "onnxruntime" },
     { name = "opencv-python-headless" },
-    { name = "pandas" },
+    { name = "pandas", marker = "extra == 'training-online-htr'" },
+    { name = "pandas", marker = "extra == 'training-simple-htr-ondb'" },
     { name = "pdf2image", marker = "extra == 'hf'" },
     { name = "pyctcdecode" },
     { name = "pymupdf" },
     { name = "python-dotenv", marker = "extra == 'hf'" },
     { name = "rfdetr", extras = ["train", "onnx"], marker = "extra == 'training-word-detector-rf-detr'" },
-    { name = "scikit-learn" },
+    { name = "scikit-learn", marker = "extra == 'training-simple-htr-ondb'" },
     { name = "supabase", marker = "extra == 'hf'" },
     { name = "tensorboard", marker = "extra == 'training-online-htr'" },
     { name = "tensorboard", marker = "extra == 'training-simple-htr'" },
@@ -6834,8 +6840,10 @@ build = [{ name = "pyinstaller", specifier = ">=6.22.3" }]
 dev = [
     { name = "gitpython" },
     { name = "lupa", specifier = ">=2.8" },
+    { name = "pandas" },
     { name = "pre-commit" },
     { name = "pytest" },
+    { name = "scikit-learn" },
     { name = "testcontainers", specifier = ">=4.14.1" },
 ]
 docs = [

@@ -12,9 +12,7 @@ dependencies = [
     "lxml",
     "pymupdf",
     "tqdm",
-    "pandas",
     "huggingface-hub",
-    "scikit-learn",
     "onnxruntime",
     "pyctcdecode",
 ]
@@ -50,6 +48,8 @@ training-simple-htr = [
 ]
 training-simple-htr-ondb = [
     "gitpython",
+    "pandas",  # training/data/datasets.py
+    "scikit-learn",  # word_detector_online/detectors.py
     "torch",
     "torchvision",
     "tensorboard",
@@ -60,6 +60,7 @@ training-simple-htr-ondb = [
 ]
 training-online-htr = [
     "gitpython",
+    "pandas",  # training/data/datasets.py
     "torch",
     "torchvision",  # imported by training/data/datasets.py
     "tensorboard",
@@ -107,8 +108,10 @@ build = [
 dev = [
     "gitpython",
     "lupa>=2.8",
+    "pandas",  # tests of the training data
     "pre-commit",
     "pytest",
+    "scikit-learn",  # tests compare with it; inference does not need it
     "testcontainers>=4.14.1",
 ]
 docs = [
