@@ -109,7 +109,10 @@ function Main {
       $zip = Join-Path $temporary $asset
       Write-Host "Downloading Xournal++ HTR $Version ..."
       Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/$Version/$asset" -OutFile $zip
-      $sums = (Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/$Version/SHA256SUMS").Content
+      # To a file, as `.Content` is bytes, not text, for a file of unknown type.
+      $sumsFile = Join-Path $temporary 'SHA256SUMS'
+      Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/$Version/SHA256SUMS" -OutFile $sumsFile
+      $sums = [IO.File]::ReadAllText($sumsFile)
       $expected = ($sums -split "`n" | Where-Object { $_ -match " \*?$([regex]::Escape($asset))\s*$" } |
         Select-Object -First 1) -split ' ' | Select-Object -First 1
       $actual = Get-Sha256 $zip
