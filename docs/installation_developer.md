@@ -33,14 +33,19 @@ On Linux, with Docker installed:
 make build-binary        # dist/xournalpp-htr-linux-<arch>.zip
 make smoke-test-binary   # runs it in a container without Python and Xournal++
 make install-test        # installs, updates and uninstalls it in a temporary home
+make tests-plugin        # runs plugin/main.lua with a real Lua and a stub of Xournal++
 ```
+
+On Windows the same targets build and test the Windows zip directly, without
+Docker: you need [uv](https://docs.astral.sh/uv/) and `make`. The smoke test
+cannot use a clean container there and runs on the machine itself.
 
 `make install-local` installs the built zip for your own user, as a release
 would; the plugin then calls the binary instead of your checkout until you run
 `uv run xournalpp_htr setup` again. Undo it with
 `bash packaging/install.sh --uninstall`, which also removes the plugin.
 
-CI runs the same targets (except `install-local`) and `make check-plugin-syntax` on every pull request;
+CI runs the same targets (except `install-local`) on Linux and Windows, and `make check-plugin-syntax` on Linux, on every pull request;
 the zip is attached to the workflow run
 ([ADR 009](ADRs/009_distribution_via_prebuilt_binary_and_curl_installer.md)).
 

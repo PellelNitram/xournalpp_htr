@@ -21,8 +21,9 @@ jobs:
   build:
 
     strategy:
+      fail-fast: false  # one OS failing must not hide the other
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-latest, windows-latest]
 
     runs-on: ${{ matrix.os }}
     env:
@@ -32,8 +33,14 @@ jobs:
     - uses: actions/checkout@v4
     - name: Set up uv
       uses: astral-sh/setup-uv@v5
+    - name: Install make
+      if: runner.os == 'Windows'
+      run: choco install make --no-progress --yes
     - name: Check the plugin syntax
+      if: runner.os == 'Linux'  # the plugin is the same on every OS
       run: make check-plugin-syntax
+    - name: Test the plugin with Lua
+      run: make tests-plugin
     - name: Build
       run: make build-binary
     - name: Smoke test

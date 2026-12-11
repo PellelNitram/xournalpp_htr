@@ -92,7 +92,7 @@ def _render_isolated_strokes(
         [(x - xmin, y - ymin) for x, y in strokes], xmax - xmin, ymax - ymin
     )
     with tempfile.NamedTemporaryFile(
-        dir="/tmp", delete=False, prefix="xournalpp_htr__group__", suffix=".jpg"
+        delete=False, prefix="xournalpp_htr__group__", suffix=".jpg"
     ) as tmpfile:
         path = Path(tmpfile.name)
     document.save_page_as_image(0, path, False, dpi=dpi)
@@ -166,7 +166,6 @@ def compute_predictions(
 
         for page_index in tqdm(range(nr_pages), desc="Recognition"):
             with tempfile.NamedTemporaryFile(
-                dir="/tmp",
                 delete=False,
                 prefix=f"xournalpp_htr__page{page_index}__",
                 suffix=".jpg",
@@ -238,7 +237,6 @@ def compute_predictions(
 
         for page_index in tqdm(range(nr_pages), desc="Recognition"):
             with tempfile.NamedTemporaryFile(
-                dir="/tmp",
                 delete=False,
                 prefix=f"xournalpp_htr__page{page_index}__",
                 suffix=".jpg",
@@ -302,7 +300,6 @@ def compute_predictions(
 
         for page_index in tqdm(range(nr_pages), desc="Recognition"):
             with tempfile.NamedTemporaryFile(
-                dir="/tmp",
                 delete=False,
                 prefix=f"xournalpp_htr__page{page_index}__",
                 suffix=".jpg",
@@ -377,7 +374,6 @@ def compute_predictions(
 
         for page_index in tqdm(range(nr_pages), desc="Recognition"):
             with tempfile.NamedTemporaryFile(
-                dir="/tmp",
                 delete=False,
                 prefix=f"xournalpp_htr__page{page_index}__",
                 suffix=".jpg",
@@ -454,7 +450,6 @@ def compute_predictions(
                 continue
 
             with tempfile.NamedTemporaryFile(
-                dir="/tmp",
                 delete=False,
                 prefix=f"xournalpp_htr__page{page_index}__",
                 suffix=".jpg",

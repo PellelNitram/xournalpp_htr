@@ -38,5 +38,5 @@ jobs:
         skip-decompress: true  # the artifact is the release zip itself
     - name: Publish
       run: |
-        packaging/prepare_release.sh nightly dist dist/release
+        python scripts/prepare_release.py nightly dist dist/release
         packaging/publish_release.sh nightly dist/release

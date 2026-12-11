@@ -2,6 +2,7 @@
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -73,13 +74,16 @@ def test_no_release_without_new_commits(repository):
 
 def test_prepare_release(tmp_path):
     (tmp_path / "xournalpp-htr-linux-x86_64.zip").write_text("zip")
+    (tmp_path / "xournalpp-htr-windows-x86_64.zip").write_text("other zip")
     assets = tmp_path / "assets"
-    script = REPOSITORY / "packaging" / "prepare_release.sh"
+    script = REPOSITORY / "scripts" / "prepare_release.py"
 
-    run([script, "2026.12.0", tmp_path, assets], tmp_path)
+    run([sys.executable, script, "2026.12.0", tmp_path, assets], tmp_path)
 
     assert 'VERSION="2026.12.0"' in (assets / "install.sh").read_text()
+    assert "$Version = '2026.12.0'" in (assets / "install.ps1").read_text()
     run(["sha256sum", "--check", "SHA256SUMS"], assets)
+    assert len((assets / "SHA256SUMS").read_text().splitlines()) == 2
 
 
 @pytest.fixture

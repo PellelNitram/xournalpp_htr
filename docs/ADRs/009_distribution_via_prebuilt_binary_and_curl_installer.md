@@ -93,7 +93,8 @@ xournalpp-htr-<os>-<arch>.zip  # one per OS
     ├── main.lua
     └── plugin.ini
 SHA256SUMS                     # checksums of the zips, checked by install.sh
-install.sh                     # (install.ps1 once Windows is supported)
+install.sh                     # Linux
+install.ps1                    # Windows
 ```
 
 `config.lua` is not shipped; `setup` writes it.
@@ -348,7 +349,7 @@ Each check runs on every OS of the matrix:
 | Check | Catches | Runs on |
 |---|---|---|
 | Smoke test (fixture above) | Binary does not start, missing libs or models, broken CLI | Every build |
-| Install test: `install.sh --from-zip` (later `install.ps1`) on the clean runner, check plugin files, `config.lua` and binary path, run `xournalpp_htr doctor`, then `--uninstall` | Broken installer or `setup`, wrong paths | Every build |
+| Install test: `install.sh` or `install.ps1` (run as in the docs, from a local web server) on the clean runner, check plugin files, `config.lua` and binary path, run `xournalpp_htr doctor`, then `--uninstall` | Broken installer or `setup`, wrong paths | Every build |
 | `luac -p` on the plugin | Lua syntax errors | Every build |
 | Quality gate: see below (from WP 9) | Silent accuracy regressions | Release workflow (and `nightly`) |
 
@@ -420,11 +421,30 @@ WSL it would install the Linux build, which the Windows Xournal++ cannot use).
 The PowerShell equivalent, also used for updates:
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))"
 ```
 
-`irm` downloads the script and `iex` runs it. The uninstall syntax for
-`install.ps1` is settled in WP 8.
+`WebClient.DownloadString` downloads the script as text and `iex` runs it. (The
+shorter `irm ... | iex` of uv does not work: GitHub serves release files as
+`application/octet-stream`, which `irm` returns as bytes.) A piped script cannot
+take options, so those go through a script block; this is also the uninstall
+syntax:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "& ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -Uninstall"
+```
+
+`install.ps1` does what `install.sh` does, with these differences:
+
+- It unpacks to `%LOCALAPPDATA%\xournalpp-htr\<version>\`, and `current` is a
+  junction (a symlink needs more rights).
+- Instead of a link in `~/.local/bin`, it adds `...\current\xournalpp_htr` to
+  the `PATH` of the user (not of the machine); `-NoModifyPath` or the
+  environment variable `XOURNALPP_HTR_NO_MODIFY_PATH` skips that, and
+  uninstalling removes the entry again.
+- Options are `-PluginDir`, `-FromZip` and `-Uninstall`.
+- Checksum and unpacking use .NET classes, as the PowerShell modules differ
+  between versions.
 
 Prerequisite: Xournal++ ≥ 1.2 is installed (native, Flatpak or snap); tested
 with 1.3.7 and 1.3.8.
