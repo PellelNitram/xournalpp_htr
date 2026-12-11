@@ -14,6 +14,10 @@ end
 local function export_to_temporary_pdf()
   -- `app.export` picks the format from the extension, which `os.tmpname` lacks.
   local name = os.tmpname()
+  if package.config:sub(1, 1) == "\\" and name:sub(1, 1) == "\\" then
+    -- On Windows it is a name in the root of the drive, where users cannot write.
+    name = (os.getenv("TEMP") or os.getenv("TMP") or ".") .. name
+  end
   local pdf = name .. ".pdf"
   app.export({["outputFile"] = pdf})
   os.remove(name)
