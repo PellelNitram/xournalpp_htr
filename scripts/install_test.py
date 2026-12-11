@@ -45,6 +45,8 @@ class Sandbox:
             key: value
             for key, value in os.environ.items()
             if not key.startswith(("XDG_", "HF_"))
+            # Windows PowerShell started from PowerShell 7 would load its modules.
+            and key != "PSModulePath"
         }
         if WINDOWS:
             self.local = self.home / "AppData" / "Local"

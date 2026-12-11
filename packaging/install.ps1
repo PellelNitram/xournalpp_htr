@@ -56,6 +56,12 @@ function Remove-Folder([string]$Path) {
   Remove-Item -LiteralPath $Path -Recurse -Force
 }
 
+function Get-Sha256([string]$Path) {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $stream = [IO.File]::OpenRead($Path)
+  try { [BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '' } finally { $stream.Dispose(); $sha.Dispose() }
+}
+
 function Invoke-Setup([string]$Exe, [string[]]$Arguments) {
   & $Exe @Arguments
   if ($LASTEXITCODE -ne 0) { throw "xournalpp_htr $($Arguments -join ' ') failed." }
@@ -106,7 +112,7 @@ function Main {
       $sums = (Invoke-WebRequest -UseBasicParsing -Uri "$BaseUrl/$Version/SHA256SUMS").Content
       $expected = ($sums -split "`n" | Where-Object { $_ -match " \*?$([regex]::Escape($asset))\s*$" } |
         Select-Object -First 1) -split ' ' | Select-Object -First 1
-      $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash
+      $actual = Get-Sha256 $zip
       if (-not $expected -or ($expected -ne $actual)) {
         throw "checksum mismatch of $asset; nothing was installed."
       }
