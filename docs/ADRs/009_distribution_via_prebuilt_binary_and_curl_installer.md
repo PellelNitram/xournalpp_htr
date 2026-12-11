@@ -75,10 +75,11 @@ command with subcommands:
 | `xournalpp_htr run -if <xopp> -of <pdf> [-p <pipeline>] [--input-pdf <pdf>]` | Produce the searchable PDF; what the plugin calls, with `--input-pdf` | `run_htr.py` |
 | `xournalpp_htr setup` | Find the Xournal++ plugin directory (native, Flatpak, snap; `--plugin-dir` to override), copy the plugin there and write `config.lua` pointing at the binary. Does what [Flatpak and snap](#flatpak-and-snap) require. Re-runnable, e.g. after switching Xournal++ packaging. `setup --remove` deletes the plugin folder again (used by `--uninstall`) | `xournalpp-htr-configure` |
 | `xournalpp_htr download [-p <pipeline>]` | Fetch the models of a pipeline (default: the default pipeline) into the model cache that each detected Xournal++ reads. For Flatpak, before offline use, or after choosing another pipeline | — |
+| `xournalpp_htr benchmark [-p <pipeline>] [-f human\|json] [-d <dataset revision>] [-o <html report>]` | Score a pipeline on the `xournalpp_htr_benchmark` dataset (recall × (1 − CER) and more); `json` prints only the scores on stdout. Runs through the binary like the other subcommands | `scripts/run_benchmark.py` |
 | `xournalpp_htr doctor` | Health check: binary version and commit SHA, plugin dir and files, `config.lua` paths, Xournal++ found and version (≥ 1.2 for `app.export`), HF Hub reachable, model cache and, for Flatpak and snap, the points in [Flatpak and snap](#flatpak-and-snap). Prints what is wrong and how to fix it; first thing to ask for in a bug report | — |
 
 `setup`, `download` and `doctor` share the detection code. New subcommands can be added
-later without new entry points; `benchmark` is planned as WP 9.
+later without new entry points.
 
 ### Release contents
 
@@ -356,9 +357,19 @@ Each check runs on every OS of the matrix:
 | Smoke test (fixture above) | Binary does not start, missing libs or models, broken CLI | Every build |
 | Install test: `install.sh` or `install.ps1` (run as in the docs, from a local web server) on the clean runner, check plugin files, `config.lua` and binary path, run `xournalpp_htr doctor`, then `--uninstall` | Broken installer or `setup`, wrong paths | Every build |
 | `luac -p` on the plugin | Lua syntax errors | Every build |
-| Quality gate: see below (from WP 9) | Silent accuracy regressions | Release workflow (and `nightly`) |
+| Quality gate: see below (not built yet) | Silent accuracy regressions | Release workflow (and `nightly`) |
 
-**Quality gate.** The benchmark dataset `xournalpp_htr_benchmark` will grow,
+**Quality gate (decided against for now).** WP 9 built only the `benchmark`
+subcommand. A blocking gate was judged not worth it yet: the benchmark needs the
+network (a blip would block a fine release), adds minutes to every build, and
+deliberate accuracy trade-offs would need an override process; accidental
+regressions are rare, as the accuracy changes with models and pipelines that the
+maintainer changes on purpose. The design below stays as the plan if a regression
+ever slips through; `xournalpp_htr benchmark -f json` is its building block, and
+until then the maintainer can run it by hand before a release. The first release
+with `benchmark` is the first that could serve as a baseline.
+
+The benchmark dataset `xournalpp_htr_benchmark` will grow,
 and a lower score on a larger dataset is not a regression. The gate therefore
 never compares against a stored score, but against the previous release on
 the same data:
@@ -506,7 +517,7 @@ xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.p
 | 6 | Release jobs: monthly cron + manual button (CalVer), `nightly` pre-release, checksums, version + SHA embedded in the binary (`--version`) | Quality gate follows in WP 9 |
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
-| 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) and the quality gate built on it | Last; releases until then ship without the gate |
+| 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`); the quality gate built on it was deferred | Done (subcommand) |
 | 10 | Slim the binary further: no `scipy`, `scikit-learn` or `pandas` | Done |
 
 The PoCs (1a–1c) came before the CI and installer work because each could

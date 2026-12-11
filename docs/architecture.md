@@ -118,8 +118,6 @@ xournalpp_htr/
 
 scripts/
     demo.py                   # Gradio web demo
-    run_benchmark.py          # CLI to run benchmark against xournalpp_htr_benchmark dataset
-                              #   (--html-report, --crop-analysis)
     analyze_beam_coverage.py  # Whether misread words are reachable by beam search
 
 plugin/

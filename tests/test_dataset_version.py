@@ -2,7 +2,12 @@
 
 from unittest.mock import patch
 
-from scripts.run_benchmark import parse_arguments
+from xournalpp_htr.cli import build_parser
+
+
+def parse_arguments(arguments: str) -> dict:
+    return vars(build_parser().parse_args(["benchmark", *arguments.split()]))
+
 
 # --- CLI parsing ---
 

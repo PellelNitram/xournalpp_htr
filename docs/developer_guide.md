@@ -62,24 +62,24 @@ I would like to acknowledge [Harald Scheidl](https://github.com/githubharald) in
 
 Pipelines are evaluated against the [`xournalpp_htr_benchmark`](https://huggingface.co/datasets/PellelNitram/xournalpp_htr_benchmark) dataset on HuggingFace. The dataset is downloaded automatically on first run and cached locally.
 
-Run the benchmark with the default pipeline:
+The `benchmark` subcommand is also part of the installed binary (`xournalpp_htr benchmark`), so a release can be scored the same way. Run it with the default pipeline:
 
 ```bash
-uv run python scripts/run_benchmark.py
+uv run xournalpp_htr benchmark
 ```
 
 To benchmark a specific pipeline or change the output format:
 
 ```bash
-uv run python scripts/run_benchmark.py --pipeline 2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab
-uv run python scripts/run_benchmark.py --pipeline 2026-06-07_htr_pipeline_native
-uv run python scripts/run_benchmark.py --format json
+uv run xournalpp_htr benchmark --pipeline 2026-10-17_yolo_detector_simple_htr_ondb_beam_vocab
+uv run xournalpp_htr benchmark --pipeline 2026-06-07_htr_pipeline_native
+uv run xournalpp_htr benchmark --format json
 ```
 
 To inspect the predictions visually, pass an output file with `-o`/`--html-report`:
 
 ```bash
-uv run python scripts/run_benchmark.py --html-report report.html
+uv run xournalpp_htr benchmark --html-report report.html
 ```
 
 This renders every page of every benchmark sample and draws the pipeline's predictions on top of the handwriting, coloured by outcome: the text was read correctly, the text was misread, or the prediction has no ground truth word behind it. Ground truth words the pipeline did not find are underlined instead. The report is a single self-contained HTML file (roughly 1 MB for the current dataset) that needs no network access to view. Collecting the data and rendering the pages costs extra time, so it only happens when the flag is given.

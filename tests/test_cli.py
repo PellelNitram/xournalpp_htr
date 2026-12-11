@@ -1,5 +1,6 @@
 """The `xournalpp_htr` command: plugin installation, download and doctor."""
 
+import json
 import os
 import subprocess
 import sys
@@ -410,3 +411,67 @@ def test_temporary_files_are_not_made_in_a_fixed_directory(monkeypatch, tmp_path
     monkeypatch.setattr(xio.tempfile, "tempdir", str(tmp_path))
 
     assert xio.get_temporary_filename().parent == tmp_path
+
+
+def _fake_result():
+    from xournalpp_htr.benchmark import BenchmarkResult
+
+    return BenchmarkResult(
+        precision=0.9,
+        recall=0.8,
+        cer=0.2,
+        cer_case_insensitive=0.1,
+        recall_times_accuracy=0.72,
+        word_accuracy=0.9,
+        n_gt_words=10,
+        n_predicted_words=9,
+        n_matched=8,
+        n_exact=6,
+        n_within_one_edit=7,
+        exact_recall_ci=(0.4, 0.8),
+        within_one_edit_recall_ci=(0.5, 0.9),
+    )
+
+
+def test_benchmark_prints_json_with_the_score_of_the_gate(monkeypatch, capsys):
+    calls = []
+
+    def fake_run_benchmark(pipeline, **kwargs):
+        calls.append((pipeline, kwargs))
+        print("Page 1 is empty. Skipping HTR.")  # progress of the pipelines
+        return _fake_result()
+
+    monkeypatch.setattr("xournalpp_htr.benchmark.run_benchmark", fake_run_benchmark)
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["benchmark", "-p", "some_pipeline", "-f", "json", "-d", "v1"])
+
+    assert exit_info.value.code == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["pipeline"] == "some_pipeline"
+    assert output["dataset_version"] == "v1"
+    assert output["recall_times_accuracy"] == 0.72
+    assert output["exact_recall_ci"] == [0.4, 0.8]
+    assert calls == [
+        (
+            "some_pipeline",
+            {
+                "collect_details": False,
+                "dataset_version": "v1",
+                "crop_analysis_dir": None,
+            },
+        )
+    ]
+
+
+def test_benchmark_prints_text_by_default(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "xournalpp_htr.benchmark.run_benchmark", lambda *a, **k: _fake_result()
+    )
+
+    with pytest.raises(SystemExit):
+        cli.main(["benchmark"])
+
+    output = capsys.readouterr().out
+    assert f"Pipeline : {DEFAULT_PIPELINE}" in output
+    assert "R×(1-CER): 72.0%" in output
