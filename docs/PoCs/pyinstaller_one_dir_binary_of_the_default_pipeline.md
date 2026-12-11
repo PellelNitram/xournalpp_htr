@@ -216,3 +216,23 @@ over the 284 shared objects.
 
 Windows and macOS, `aarch64`, distros other than Ubuntu 20.04 and 22.04, a
 system without `Xvfb` (this needs WP 3), and the other pipelines in the binary.
+
+## Verified later (2026-12-11)
+
+WP 3 to WP 6 resolved the findings above and checked the released binary:
+
+| Finding | Resolution |
+|---|---|
+| 1. `tkinter` | Excluded in `xournalpp_htr.spec`. |
+| 2. OpenCV | The package depends on `opencv-python-headless`. |
+| 3. Child `xournalpp` and `LD_LIBRARY_PATH` | Restored from `LD_LIBRARY_PATH_ORIG` for the child. The plugin renders the PDF itself and passes `--input-pdf`, so the binary rarely starts `xournalpp`. |
+| 4. Hidden imports, data files | Still none needed. |
+| 6. `hf_xet` | Left out of the binary, with Xet downloads disabled. |
+| 7. `pymupdf` layout module | Still bundled (WP 10, [#199](https://github.com/PellelNitram/xournalpp_htr/issues/199)). |
+
+The binary is now 458 MB unpacked and 183 MB as zip. Every CI build runs it with
+`--input-pdf` in a clean Ubuntu 20.04 container without Python, Xournal++ and a
+display, so "a system without `Xvfb`" is covered. The released `2026.12.1` ran in
+clean Ubuntu 20.04 and 22.04 containers and in real Xournal++ (native 1.3.7,
+Flatpak and snap 1.3.8). Still untested: Windows and macOS, `aarch64`, other
+distros, and the other pipelines in the binary.

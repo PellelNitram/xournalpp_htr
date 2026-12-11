@@ -92,3 +92,12 @@ makes it exit; this matters for CI, not for users.
 
 Background modes other than the default, `progressiveMode`, and Xournal++
 versions before 1.3.7.
+
+## Verified later (2026-12-11)
+
+WP 3 put `app.export` into the plugin. With the released build `2026.12.1` the
+plugin was run from its menu entry in a real Xournal++ 1.3.7 (native, nested X
+server) and wrote a searchable PDF whose search hits sit on the right words. It
+also worked in Flatpak and snap Xournal++ 1.3.8
+([PoC 1c](flatpak_and_snap_xournalpp_calling_the_binary.md#verified-later-2026-12-11)),
+and by hand on a new note and an older, longer document.
