@@ -118,10 +118,15 @@ and ran such a bundle in clean Ubuntu 22.04 and 20.04 containers: no `torch`,
 - the spec file in the repository (`*.spec` is in `.gitignore`, so it needs an
   exception).
 
-Before the first release only these cheap size reductions are required, plus
-either dropping `hf_xet` or bundling its metadata. Removing `scipy`,
-`scikit-learn` and `pandas` from inference (about 150 MB) and the unused
-`pymupdf` layout module (50 MB) is a follow-up (WP 10).
+Before the first release only these cheap size reductions were required, plus
+either dropping `hf_xet` or bundling its metadata. WP 10 then removed `scipy`,
+`scikit-learn` and `pandas` from inference: the word detector's DBSCAN is now a
+short function in `postprocessing.py`, tested against scikit-learn's labels, and
+the two libraries moved to the training extras and the test group. This took the
+Linux bundle from 478 MB to 358 MB unpacked and from 191 MB to 145 MB as zip,
+with identical predictions. The `pymupdf` layout module the PoC feared is not in
+the bundle at all (the 51 MB of `pymupdf` is its PDF engine, which is needed), so
+there was nothing to exclude.
 
 ### What `install.sh` does
 
@@ -502,7 +507,7 @@ xournalpp_htr run -if notes.xopp --input-pdf /tmp/xyz.pdf -of notes_searchable.p
 | 7 | Docs: install, update, uninstall commands in `installation_user.md` | Last for Linux |
 | 8 | Windows build + `install.ps1` | After Linux is stable |
 | 9 | `xournalpp_htr benchmark` subcommand (from `scripts/run_benchmark.py`) and the quality gate built on it | Last; releases until then ship without the gate |
-| 10 | Slim the binary further: no `scipy`, `scikit-learn`, `pandas` or `pymupdf` layout module | Follow-up, does not block a release |
+| 10 | Slim the binary further: no `scipy`, `scikit-learn` or `pandas` | Done |
 
 The PoCs (1a–1c) came before the CI and installer work because each could
 change the design; each took hours, not days. The CalVer and `nightly`
@@ -536,7 +541,7 @@ otherwise it is closed:
 
 ### Cons
 
-- Binary size (301 MB zip, 542 MB unpacked on Linux; snap users have it twice
+- Binary size (145 MB zip, 358 MB unpacked on Linux; snap users have it twice
   unless hard links are used) and per-OS build maintenance.
 - The first run of each pipeline needs internet access to download its models;
   Flatpak users fetch them with `xournalpp_htr download`.

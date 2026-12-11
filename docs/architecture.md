@@ -165,7 +165,6 @@ convert their raw output before returning (see [ADR 005](ADRs/005_prediction_bou
 | `opencv-python-headless` | Image loading and processing |
 | `onnxruntime` | Runs word detection and text recognition models |
 | `pyctcdecode` | Beam search CTC decoding (`2026-10-05_yolo_detector_beam_vocab`) |
-| `scikit-learn` | DBSCAN clustering for line detection |
 | `pymupdf` | Embeds text into PDF (Step 3) |
 | `gradio` | Web demo UI (demo only) |
 | `huggingface_hub` | Downloads models, the decoding vocabulary, benchmark and example files |
