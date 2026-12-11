@@ -2211,10 +2211,15 @@ and ran such a bundle in clean Ubuntu 22.04 and 20.04 containers: no <code>torch
 <li>the spec file in the repository (<code>*.spec</code> is in <code>.gitignore</code>, so it needs an
   exception).</li>
 </ul>
-<p>Before the first release only these cheap size reductions are required, plus
-either dropping <code>hf_xet</code> or bundling its metadata. Removing <code>scipy</code>,
-<code>scikit-learn</code> and <code>pandas</code> from inference (about 150 MB) and the unused
-<code>pymupdf</code> layout module (50 MB) is a follow-up (WP 10).</p>
+<p>Before the first release only these cheap size reductions were required, plus
+either dropping <code>hf_xet</code> or bundling its metadata. WP 10 then removed <code>scipy</code>,
+<code>scikit-learn</code> and <code>pandas</code> from inference: the word detector's DBSCAN is now a
+short function in <code>postprocessing.py</code>, tested against scikit-learn's labels, and
+the two libraries moved to the training extras and the test group. This took the
+Linux bundle from 478 MB to 358 MB unpacked and from 191 MB to 145 MB as zip,
+with identical predictions. The <code>pymupdf</code> layout module the PoC feared is not in
+the bundle at all (the 51 MB of <code>pymupdf</code> is its PDF engine, which is needed), so
+there was nothing to exclude.</p>
 <h3 id="what-installsh-does">What <code>install.sh</code> does</h3>
 <p><code>install.sh</code> is kept thin: it only fetches the binary, and all configuration
 lives in <code>xournalpp_htr setup</code> (same split as
@@ -2714,8 +2719,8 @@ temporary PDF and calls</p>
 </tr>
 <tr>
 <td>10</td>
-<td>Slim the binary further: no <code>scipy</code>, <code>scikit-learn</code>, <code>pandas</code> or <code>pymupdf</code> layout module</td>
-<td>Follow-up, does not block a release</td>
+<td>Slim the binary further: no <code>scipy</code>, <code>scikit-learn</code> or <code>pandas</code></td>
+<td>Done</td>
 </tr>
 </tbody>
 </table>
@@ -2784,7 +2789,7 @@ otherwise it is closed:</p>
 </ul>
 <h3 id="cons">Cons</h3>
 <ul>
-<li>Binary size (301 MB zip, 542 MB unpacked on Linux; snap users have it twice
+<li>Binary size (145 MB zip, 358 MB unpacked on Linux; snap users have it twice
   unless hard links are used) and per-OS build maintenance.</li>
 <li>The first run of each pipeline needs internet access to download its models;
   Flatpak users fetch them with <code>xournalpp_htr download</code>.</li>
@@ -2851,7 +2856,7 @@ otherwise it is closed:</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 20:28:06 GMT">December 11, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 21:00:29 GMT">December 11, 2026</span>
   </span>
 
     
