@@ -6,10 +6,16 @@ Developing [handwritten text recognition](https://en.wikipedia.org/wiki/Handwrit
 
 ## Install
 
-On Linux, with Xournal++ 1.2 or later:
+With Xournal++ 1.2 or later. On Linux:
 
 ```bash
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.sh | bash
+```
+
+On Windows:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))"
 ```
 
 Then restart Xournal++ and press `Ctrl+F1` on a saved note. Requirements, update

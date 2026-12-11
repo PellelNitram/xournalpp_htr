@@ -21,7 +21,7 @@ You do not need Python. The download is about 190 MB (460 MB unpacked). The
 handwriting recognition runs on your computer; the models (about 20 MB) are
 downloaded from Hugging Face on first use, or during installation for Flatpak.
 
-Other systems, including Windows, have no installer yet; you can
+Windows has [its own installer](#windows). Other systems have none yet; you can
 [install from source](installation_developer.md).
 
 ## Update
@@ -72,11 +72,48 @@ Use the same option when you update or uninstall.
 | Second copy of the program, snap only | `~/snap/xournalpp/common/xournalpp-htr/` |
 | Models | `~/.cache/huggingface/hub/`; Flatpak and snap use a cache in their own folders |
 
+## Windows
+
+In a terminal (PowerShell or Command Prompt); no administrator rights needed:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "iex ((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))"
+```
+
+Then restart Xournal++, open a saved note and press `Ctrl+F1`. You need
+Xournal++ 1.2 or later and 64-bit Windows 10 or 11. The program is added to your
+`PATH`, so open a new terminal to use `xournalpp_htr`, e.g. `xournalpp_htr doctor`.
+
+**Update:** run the install command again.
+
+**Uninstall:**
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "& ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -Uninstall"
+```
+
+To give the `plugins` folder of Xournal++ yourself, run the command in this form
+and use the same option when updating and uninstalling:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "& ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/PellelNitram/xournalpp_htr/releases/latest/download/install.ps1'))) -PluginDir 'C:\path\to\plugins'"
+```
+
+| What | Where |
+|---|---|
+| Program | `%LOCALAPPDATA%\xournalpp-htr\` |
+| Plugin | `%LOCALAPPDATA%\xournalpp\plugins\xournalpp_htr\` |
+| Models | `%USERPROFILE%\.cache\huggingface\hub\` |
+
+Windows may warn about an unknown program the first time it runs; the build is
+not signed.
+
 ## A specific version
 
 Releases are published monthly, named `YYYY.MM.PATCH`, and listed on the
 [releases page](https://github.com/PellelNitram/xournalpp_htr/releases). Each has
-its own `install.sh`, which installs exactly that version, e.g. to go back:
+its own `install.sh` and `install.ps1`, which install exactly that version, e.g.
+to go back:
 
 ```bash
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/2026.12.0/install.sh | bash
@@ -90,4 +127,6 @@ curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/2026.
 curl -fsSL https://github.com/PellelNitram/xournalpp_htr/releases/download/nightly/install.sh | bash
 ```
 
-The normal install command switches back to the latest release.
+The normal install command switches back to the latest release. On Windows, use
+the Windows install command with `releases/download/nightly/install.ps1` or
+`releases/download/<version>/install.ps1` in place of `releases/latest/download/install.ps1`.
