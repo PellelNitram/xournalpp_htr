@@ -1770,16 +1770,16 @@ DOESN'T WORK SOMEHOW:
 <p>I would like to acknowledge <a href="https://github.com/githubharald">Harald Scheidl</a> in this concept as he wrote the underlying algorithms and made them easily usable through <a href="https://github.com/githubharald/HTRPipeline">his HTRPipeline repository</a> - after all I just feed his algorithm <a href="https://github.com/xournalpp/xournalpp">Xournal++</a> data in concept 1. <a href="https://githubharald.github.io/">Go check out his great content</a>!</p>
 <h2 id="benchmarking">Benchmarking</h2>
 <p>Pipelines are evaluated against the <a href="https://huggingface.co/datasets/PellelNitram/xournalpp_htr_benchmark"><code>xournalpp_htr_benchmark</code></a> dataset on HuggingFace. The dataset is downloaded automatically on first run and cached locally.</p>
-<p>Run the benchmark with the default pipeline:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py
+<p>The <code>benchmark</code> subcommand is also part of the installed binary (<code>xournalpp_htr benchmark</code>), so a release can be scored the same way. Run it with the default pipeline:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>xournalpp_htr<span class="w"> </span>benchmark
 </code></pre></div>
 <p>To benchmark a specific pipeline or change the output format:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-10-17_yolo_detector_simple_htr_ondb_beam_vocab
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-06-07_htr_pipeline_native
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--format<span class="w"> </span>json
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>xournalpp_htr<span class="w"> </span>benchmark<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-10-17_yolo_detector_simple_htr_ondb_beam_vocab
+uv<span class="w"> </span>run<span class="w"> </span>xournalpp_htr<span class="w"> </span>benchmark<span class="w"> </span>--pipeline<span class="w"> </span><span class="m">2026</span>-06-07_htr_pipeline_native
+uv<span class="w"> </span>run<span class="w"> </span>xournalpp_htr<span class="w"> </span>benchmark<span class="w"> </span>--format<span class="w"> </span>json
 </code></pre></div>
 <p>To inspect the predictions visually, pass an output file with <code>-o</code>/<code>--html-report</code>:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>scripts/run_benchmark.py<span class="w"> </span>--html-report<span class="w"> </span>report.html
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>xournalpp_htr<span class="w"> </span>benchmark<span class="w"> </span>--html-report<span class="w"> </span>report.html
 </code></pre></div>
 <p>This renders every page of every benchmark sample and draws the pipeline's predictions on top of the handwriting, coloured by outcome: the text was read correctly, the text was misread, or the prediction has no ground truth word behind it. Ground truth words the pipeline did not find are underlined instead. The report is a single self-contained HTML file (roughly 1 MB for the current dataset) that needs no network access to view. Collecting the data and rendering the pages costs extra time, so it only happens when the flag is given.</p>
 <h3 id="evaluation-methodology">Evaluation methodology</h3>
@@ -1809,7 +1809,7 @@ uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </sp
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 5, 2026 10:39:34 GMT">December 5, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 21:47:21 GMT">December 11, 2026</span>
   </span>
 
     
