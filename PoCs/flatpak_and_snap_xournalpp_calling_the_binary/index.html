@@ -1130,6 +1130,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#verified-later-2026-12-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verified later (2026-12-11)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1761,6 +1772,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#verified-later-2026-12-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verified later (2026-12-11)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1962,6 +1984,20 @@ a non-hidden folder in <code>$HOME</code>, which both sandboxes can write.</p>
 <p>Other Flatpak runtimes or remotes, Snap Xournal++ on other revisions, an AppImage
 (it is not sandboxed; PoC 1a ran it), output paths in hidden folders or on
 removable media, Windows (WP 8) and macOS.</p>
+<h2 id="verified-later-2026-12-11">Verified later (2026-12-11)</h2>
+<p>The released <code>2026.12.1</code> was installed with <code>install.sh</code> on the machine of the
+PoC, next to a native Xournal++ 1.3.7, Flatpak 1.3.8 and snap 1.3.8 (revision
+126). <code>setup</code> did what this page requires: Flatpak got its models downloaded
+into its own cache, and snap got a copy of the binary in
+<code>~/snap/xournalpp/common/xournalpp-htr/</code>. In each of Flatpak and snap, the
+plugin was started from its menu entry in a nested X server, with a note and the
+output in a non-hidden folder of <code>$HOME</code>. Each wrote a PDF with a text layer
+(23 words) whose search hits sit on the right words; the snap downloaded its
+models on first use. <code>install.sh --uninstall</code> removed the plugin from all three
+and the snap copy of the binary.</p>
+<p>For Flatpak, the test display has to be set in the shell that runs
+<code>flatpak run</code>, as Flatpak chooses the X socket from the host's <code>DISPLAY</code>;
+<code>--env=DISPLAY=...</code> alone gave a black window.</p>
 
 
 
@@ -1984,7 +2020,7 @@ removable media, Windows (WP 8) and macOS.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 6, 2026 13:38:56 GMT">December 6, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 11, 2026 19:53:42 GMT">December 11, 2026</span>
   </span>
 
     
