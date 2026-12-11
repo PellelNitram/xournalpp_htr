@@ -424,6 +424,50 @@ def run_benchmark(
 # --- Detail collection -------------------------------------------------------
 
 
+def result_as_dict(result: BenchmarkResult) -> dict:
+    """The scores of a result, as a dictionary that can be turned into JSON."""
+    return {
+        "precision": result.precision,
+        "recall": result.recall,
+        "cer": result.cer,
+        "cer_case_insensitive": result.cer_case_insensitive,
+        "recall_times_accuracy": result.recall_times_accuracy,
+        "word_accuracy": result.word_accuracy,
+        "exact_recall": result.exact_recall,
+        "exact_recall_ci": list(result.exact_recall_ci),
+        "within_one_edit_recall": result.within_one_edit_recall,
+        "within_one_edit_recall_ci": list(result.within_one_edit_recall_ci),
+        "n_exact": result.n_exact,
+        "n_within_one_edit": result.n_within_one_edit,
+        "n_gt_words": result.n_gt_words,
+        "n_predicted_words": result.n_predicted_words,
+        "n_matched": result.n_matched,
+    }
+
+
+def format_result(result: BenchmarkResult) -> str:
+    """The scores of a result as text for people."""
+    r = result
+    exact_ci = f"{r.exact_recall_ci[0]:.1%}-{r.exact_recall_ci[1]:.1%}"
+    near_ci = (
+        f"{r.within_one_edit_recall_ci[0]:.1%}-{r.within_one_edit_recall_ci[1]:.1%}"
+    )
+    return "\n".join(
+        [
+            f"Precision: {r.precision:.1%}  ({r.n_matched}/{r.n_predicted_words} predictions matched)",
+            f"Recall   : {r.recall:.1%}  ({r.n_matched}/{r.n_gt_words} GT words matched)",
+            f"CER      : {r.cer:.1%}  (case-sensitive)",
+            f"CER      : {r.cer_case_insensitive:.1%}  (case-insensitive)",
+            f"R×(1-CER): {r.recall_times_accuracy:.1%}  (recall × (1 − CER_ci))",
+            f"Word Acc : {r.word_accuracy:.1%}  ({round(r.word_accuracy * r.n_matched)}/{r.n_matched} matched words)",
+            f"Exact rec: {r.exact_recall:.1%}  ({r.n_exact}/{r.n_gt_words} GT words found and read "
+            f"exactly, case-insensitive; 95% CI {exact_ci})",
+            f"≤1 edit  : {r.within_one_edit_recall:.1%}  ({r.n_within_one_edit}/{r.n_gt_words} GT words "
+            f"found and read within one edit; 95% CI {near_ci})",
+        ]
+    )
+
+
 def _git_sha() -> str:
     """Short SHA of the checkout this code lives in, or "unknown"."""
     try:

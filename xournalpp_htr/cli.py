@@ -38,6 +38,56 @@ def command_run(args: dict) -> int:
     return 0
 
 
+def command_benchmark(args: dict) -> int:
+    import contextlib
+    import json
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+
+    from xournalpp_htr.benchmark import (
+        format_result,
+        result_as_dict,
+        run_benchmark,
+        write_html_report,
+    )
+
+    # The pipelines print progress; only the result belongs on stdout, so that
+    # `--format json` can be parsed.
+    with contextlib.redirect_stdout(sys.stderr):
+        result = run_benchmark(
+            args["pipeline"],
+            collect_details=args["html_report"] is not None,
+            dataset_version=args["dataset_version"],
+            crop_analysis_dir=args["crop_analysis"],
+        )
+    if args["html_report"] is not None:
+        write_html_report(result, args["html_report"])
+
+    if args["format"] == "json":
+        output = {
+            "pipeline": args["pipeline"],
+            "dataset_version": args["dataset_version"],
+            **result_as_dict(result),
+            "html_report": str(args["html_report"]) if args["html_report"] else None,
+            "crop_analysis": (
+                str(args["crop_analysis"]) if args["crop_analysis"] else None
+            ),
+        }
+        print(json.dumps(output, indent=2))
+        return 0
+
+    print(f"Pipeline : {args['pipeline']}")
+    print(f"Dataset  : {args['dataset_version'] or 'latest'}")
+    print(format_result(result))
+    if args["html_report"] is not None:
+        print(f"Report   : {args['html_report']}")
+    if args["crop_analysis"] is not None:
+        print(f"Crops    : {args['crop_analysis'] / 'index.html'}")
+    return 0
+
+
 def command_setup(args: dict) -> int:
     from xournalpp_htr import installation as inst
 
@@ -141,6 +191,46 @@ def build_parser() -> argparse.ArgumentParser:
     download = add("download", command_download, "Download a pipeline's models.")
     download.add_argument(
         "-p", "--pipeline", default=DEFAULT_PIPELINE, help="The pipeline."
+    )
+
+    benchmark = add(
+        "benchmark",
+        command_benchmark,
+        "Score a pipeline on the xournalpp_htr_benchmark dataset.",
+    )
+    benchmark.add_argument(
+        "-p", "--pipeline", default=DEFAULT_PIPELINE, help="The pipeline to benchmark."
+    )
+    benchmark.add_argument(
+        "-f", "--format", choices=["human", "json"], default="human", help="Output."
+    )
+    benchmark.add_argument(
+        "-d",
+        "--dataset-version",
+        help=(
+            "Git tag or commit hash selecting the dataset revision. "
+            "Defaults to the latest version."
+        ),
+    )
+    benchmark.add_argument(
+        "-o",
+        "--html-report",
+        type=Path,
+        help=(
+            "Write a self-contained HTML report with page renders, prediction "
+            "overlays and per-word analysis to this file. Slower, as it enables "
+            "the extra analysis."
+        ),
+    )
+    benchmark.add_argument(
+        "--crop-analysis",
+        type=Path,
+        help=(
+            "Write the crop analysis to this directory: every detector crop, the "
+            "recognizer network input made from it and the ground truth box, plus "
+            "page overviews, manifest.csv and index.html. Only for detector + word "
+            "recognizer pipelines."
+        ),
     )
 
     doctor = add("doctor", command_doctor, "Check the installation.")
