@@ -12,7 +12,7 @@ jobs:
     steps:
       # Step 1: Check out the repository
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       # Step 2: Install Git LFS (required for Hugging Face Spaces)
       - name: Install Git LFS
