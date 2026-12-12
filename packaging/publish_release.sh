@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish a folder made by `prepare_release.sh` as a GitHub release of the
+# Publish a folder made by `prepare_release.py` as a GitHub release of the
 # checked out commit. CI only; needs GH_TOKEN and GITHUB_REPOSITORY.
 #
 #   publish_release.sh <version or "nightly"> <folder with the assets>
@@ -7,10 +7,22 @@ set -euo pipefail
 
 version=$1 assets=$2
 commit=$(git rev-parse HEAD)
-install_url="https://github.com/${GITHUB_REPOSITORY:?}/releases/download/$version/install.sh"
+download="https://github.com/${GITHUB_REPOSITORY:?}/releases/download/$version"
+# `irm` cannot be used: GitHub serves the script as binary.
+windows="powershell -ExecutionPolicy ByPass -c \"iex ((New-Object Net.WebClient).DownloadString('$download/install.ps1'))\""
 notes="Built from commit $commit on $(date -u +%Y-%m-%d).
 
-Install on Linux: \`curl -fsSL $install_url | bash\`"
+Install on Linux:
+
+\`\`\`bash
+curl -fsSL $download/install.sh | bash
+\`\`\`
+
+Install on Windows:
+
+\`\`\`powershell
+$windows
+\`\`\`"
 
 if [[ $version == nightly ]]; then
   # There is one `nightly`, a pre-release that follows `master`.
