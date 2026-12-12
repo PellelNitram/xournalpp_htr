@@ -10,6 +10,8 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
+from xournalpp_htr.utils import REPORT_HINT
+
 LOG_NAME = "run.log"
 FAILED = "Run failed."
 FINISHED = "Run finished."
@@ -64,6 +66,7 @@ def run_logged(function, log_file: Path | None, description: str) -> int:
                 code = error.code if isinstance(error, SystemExit) else 1
                 if not isinstance(error, SystemExit):
                     traceback.print_exc()
+                    print(REPORT_HINT, file=sys.stderr)
             sys.stdout, sys.stderr = out, err
             log.write((FINISHED if code == 0 else FAILED) + "\n")
             return code if isinstance(code, int) else 1

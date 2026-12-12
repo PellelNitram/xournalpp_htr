@@ -6,10 +6,16 @@ that e.g. ``--help`` and ``setup`` start quickly.
 
 import argparse
 import sys
+import traceback
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from xournalpp_htr.utils import DEFAULT_PIPELINE, add_run_arguments
+from xournalpp_htr.utils import (
+    DEFAULT_PIPELINE,
+    ISSUES_URL,
+    REPORT_HINT,
+    add_run_arguments,
+)
 
 
 def get_version() -> str:
@@ -158,12 +164,14 @@ def command_download(args: dict) -> int:
 
 
 def command_doctor(args: dict) -> int:
-    from xournalpp_htr.doctor import FAIL, diagnose
+    from xournalpp_htr.doctor import FAIL, OK, diagnose
 
     print(f"xournalpp_htr {get_version()}")
     findings = diagnose(args["plugin_dir"])
     for status, message in findings:
         print(f"[{status:4}] {message}")
+    if any(status != OK for status, _ in findings):
+        print(f"\nStill stuck? Report it with this output at {ISSUES_URL}")
     return int(any(status == FAIL for status, _ in findings))
 
 
@@ -249,4 +257,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = vars(build_parser().parse_args(argv))
-    sys.exit(args["function"](args))
+    try:
+        code = args["function"](args)
+    except Exception:
+        traceback.print_exc()
+        print(REPORT_HINT, file=sys.stderr)
+        code = 1
+    sys.exit(code)

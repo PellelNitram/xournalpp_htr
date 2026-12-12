@@ -6,6 +6,13 @@ from pathlib import Path
 
 DEFAULT_PIPELINE = "2026-11-23_online_word_detector_hub_simple_htr_ondb_beam_vocab"
 
+# `plugin/main.lua` shows the same address.
+ISSUES_URL = "https://github.com/PellelNitram/xournalpp_htr/issues"
+REPORT_HINT = (
+    f"If this looks like a bug, please report it at {ISSUES_URL} "
+    "with the output of `xournalpp_htr doctor`."
+)
+
 
 def export_to_pdf_with_xournalpp(input_file: Path, output_file: Path) -> None:
     """Export a Xournal(++) file to PDF using Xournal++.
