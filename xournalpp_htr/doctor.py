@@ -7,6 +7,7 @@ from pathlib import Path
 
 from xournalpp_htr import installation as inst
 from xournalpp_htr.download import missing_files
+from xournalpp_htr.run_log import LOG_NAME, last_failure
 from xournalpp_htr.utils import DEFAULT_PIPELINE
 
 OK = "OK"
@@ -84,6 +85,16 @@ def check_plugin(installation: inst.Installation, home: Path) -> list[Finding]:
     return findings
 
 
+def check_last_run(installation: inst.Installation) -> list[Finding]:
+    """The end of the log of the plugin's last run, if that run failed."""
+    log_file = installation.plugin_folder / LOG_NAME
+    failure = last_failure(log_file)
+    if failure is None:
+        return []
+    kind = installation.kind
+    return [(WARN, f"{kind}: the last run failed ({log_file}):\n{failure}")]
+
+
 def check_models(installation: inst.Installation) -> Finding:
     kind = installation.kind
     config = installation.plugin_folder / "config.lua"
@@ -120,6 +131,7 @@ def diagnose(
         findings += [check_xournalpp(i) for i in installations]
     for installation in installations:
         findings += check_plugin(installation, home)
+        findings += check_last_run(installation)
         if inst.is_supported(installation):
             findings.append(check_models(installation))
     if hub_reachable():

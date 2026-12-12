@@ -24,6 +24,8 @@ pdf = Path(sys.argv[sys.argv.index("--input-pdf") + 1])
 Path(__file__).with_name("call.json").write_text(
     json.dumps({"argv": sys.argv[1:], "pdf_existed": pdf.is_file()})
 )
+if Path(__file__).with_name("fail").exists():
+    sys.exit(3)
 """
 
 # The stub of the Xournal++ Lua API; `export` writes the PDF it is asked for.
@@ -61,7 +63,9 @@ def plugin(tmp_path):
     xopp = folder / "note.xopp"
     xopp.write_text("xopp")
 
-    def run(pipeline="", debug=False, xopp_filename=str(xopp)):
+    def run(pipeline="", debug=False, xopp_filename=str(xopp), fail=False):
+        if fail:
+            (folder / "fail").write_text("")
         config = folder / "config.lua"
         config.write_text(
             textwrap.dedent(
@@ -96,7 +100,7 @@ def test_runs_the_command_with_the_rendered_pdf(plugin):
     call = call_of(folder)
     pdf = lua.globals().EXPORTED
     assert pdf.endswith(".pdf")
-    assert call["argv"] == [
+    assert call["argv"][:-1] == [
         "run",
         "-if",
         str(xopp),
@@ -104,7 +108,10 @@ def test_runs_the_command_with_the_rendered_pdf(plugin):
         pdf,
         "-of",
         str(folder / "out.pdf"),
+        "--log-file",
     ]
+    # Compared as paths: on Windows the slashes follow Lua's `package.path`.
+    assert Path(call["argv"][-1]) == folder / "run.log"
     assert call["pdf_existed"]
 
 
@@ -140,3 +147,18 @@ def test_asks_to_save_an_unsaved_document_first(plugin):
 
     assert "save" in lua.globals().DIALOG.lower()
     assert not (folder / "call.json").exists()
+
+
+def test_no_dialog_when_the_run_succeeds(plugin):
+    lua, _, _ = plugin()
+
+    assert lua.globals().DIALOG is None
+
+
+def test_a_failed_run_shows_a_dialog_with_the_log(plugin):
+    lua, folder, _ = plugin(fail=True)
+
+    assert "failed" in lua.globals().DIALOG
+    # On Windows the slashes follow Lua's `package.path`; either kind works.
+    assert (folder / "run.log").as_posix() in lua.globals().DIALOG.replace("\\", "/")
+    assert not Path(lua.globals().EXPORTED).exists()  # still cleaned up

@@ -32,10 +32,14 @@ def command_run(args: dict) -> int:
     # usable X display, e.g. in Flatpak Xournal++ on Wayland.
     matplotlib.use("Agg")
 
+    from xournalpp_htr.run_log import run_logged
     from xournalpp_htr.shortcuts import export_xournalpp_to_pdf_with_htr
 
-    export_xournalpp_to_pdf_with_htr(args)
-    return 0
+    return run_logged(
+        lambda: export_xournalpp_to_pdf_with_htr(args),
+        args.get("log_file"),
+        f"xournalpp_htr {get_version()}, pipeline {args['pipeline']}",
+    )
 
 
 def command_benchmark(args: dict) -> int:

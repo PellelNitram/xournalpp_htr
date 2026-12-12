@@ -47,6 +47,12 @@ include its output in bug reports.
 xournalpp_htr doctor
 ```
 
+If the plugin shows "Xournal++ HTR failed", the output of that run and its error
+are in `run.log` in the plugin's folder (the dialog gives the path; the folder is
+in the table of file locations above). Only the last run is kept. `doctor` shows
+the end of that log when the last run failed, so its output is enough for a bug
+report.
+
 If your shell does not find the command, add `~/.local/bin` to your `PATH`.
 
 If your Xournal++ keeps its plugins in an unusual place, give the installer its
