@@ -30,9 +30,9 @@ jobs:
       RELEASE_VERSION: ${{ inputs.version || 'dev' }}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
     - name: Install make
       if: runner.os == 'Windows'
       run: choco install make --no-progress --yes
