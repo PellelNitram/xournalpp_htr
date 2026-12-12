@@ -7,6 +7,7 @@ import pytest
 from xournalpp_htr import cli, doctor
 from xournalpp_htr import installation as inst
 from xournalpp_htr.run_log import FAILED, FINISHED, last_failure, run_logged
+from xournalpp_htr.utils import ISSUES_URL
 
 
 def test_the_output_goes_to_the_log_and_the_console(tmp_path, capsys):
@@ -38,7 +39,9 @@ def test_an_error_is_logged_and_gives_exit_code_1(tmp_path, capsys):
     text = log.read_text()
     assert "ValueError: the PDF is broken" in text
     assert text.rstrip().endswith(FAILED)
-    assert "ValueError: the PDF is broken" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "ValueError: the PDF is broken" in err and ISSUES_URL in err
+    assert ISSUES_URL in text
     assert "the PDF is broken" in last_failure(log)
 
 
@@ -100,3 +103,33 @@ def test_doctor_shows_a_failed_last_run(tmp_path):
 
     run_logged(lambda: None, log, "the run")
     assert doctor.check_last_run(installation) == []
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [["download"], ["run", "-if", "a.xopp", "-of", "a.pdf"]],
+)
+def test_any_crash_of_the_command_points_to_the_issues(argv, monkeypatch, capsys):
+    def crash(args):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(cli, f"command_{argv[0]}", crash)
+
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(argv)
+
+    assert exit_info.value.code == 1
+    err = capsys.readouterr().err
+    assert "RuntimeError: boom" in err and ISSUES_URL in err
+
+
+@pytest.mark.parametrize("status, shown", [(doctor.OK, False), (doctor.FAIL, True)])
+def test_doctor_points_to_the_issues_if_something_is_wrong(
+    status, shown, monkeypatch, capsys
+):
+    monkeypatch.setattr(doctor, "diagnose", lambda plugins_dir: [(status, "x")])
+
+    with pytest.raises(SystemExit):
+        cli.main(["doctor"])
+
+    assert (ISSUES_URL in capsys.readouterr().out) == shown

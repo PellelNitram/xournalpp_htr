@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from xournalpp_htr.utils import ISSUES_URL
+
 lupa = pytest.importorskip("lupa")
 
 PLUGIN = Path(__file__).resolve().parent.parent / "plugin" / "main.lua"
@@ -159,6 +161,7 @@ def test_a_failed_run_shows_a_dialog_with_the_log(plugin):
     lua, folder, _ = plugin(fail=True)
 
     assert "failed" in lua.globals().DIALOG
+    assert ISSUES_URL in lua.globals().DIALOG
     # On Windows the slashes follow Lua's `package.path`; either kind works.
     assert (folder / "run.log").as_posix() in lua.globals().DIALOG.replace("\\", "/")
     assert not Path(lua.globals().EXPORTED).exists()  # still cleaned up

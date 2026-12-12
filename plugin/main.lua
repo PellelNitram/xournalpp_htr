@@ -70,7 +70,9 @@ function save_file(path)
         app.openDialog(
           "Xournal++ HTR failed, so there is no searchable PDF.\n\n"
           .. "What went wrong: " .. (log or "run `xournalpp_htr doctor`")
-          .. "\nOr run `xournalpp_htr doctor` in a terminal.",
+          .. "\nOr run `xournalpp_htr doctor` in a terminal."
+          .. "\n\nPlease report bugs at:\n"
+          .. "https://github.com/PellelNitram/xournalpp_htr/issues",
           {"Ok"}, "", true)
       end
     end
