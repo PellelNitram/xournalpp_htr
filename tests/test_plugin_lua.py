@@ -100,7 +100,7 @@ def test_runs_the_command_with_the_rendered_pdf(plugin):
     call = call_of(folder)
     pdf = lua.globals().EXPORTED
     assert pdf.endswith(".pdf")
-    assert call["argv"] == [
+    assert call["argv"][:-1] == [
         "run",
         "-if",
         str(xopp),
@@ -109,8 +109,9 @@ def test_runs_the_command_with_the_rendered_pdf(plugin):
         "-of",
         str(folder / "out.pdf"),
         "--log-file",
-        str(folder / "run.log"),
     ]
+    # Compared as paths: on Windows the slashes follow Lua's `package.path`.
+    assert Path(call["argv"][-1]) == folder / "run.log"
     assert call["pdf_existed"]
 
 
@@ -158,5 +159,6 @@ def test_a_failed_run_shows_a_dialog_with_the_log(plugin):
     lua, folder, _ = plugin(fail=True)
 
     assert "failed" in lua.globals().DIALOG
-    assert str(folder / "run.log") in lua.globals().DIALOG
+    # On Windows the slashes follow Lua's `package.path`; either kind works.
+    assert (folder / "run.log").as_posix() in lua.globals().DIALOG.replace("\\", "/")
     assert not Path(lua.globals().EXPORTED).exists()  # still cleaned up
