@@ -139,6 +139,9 @@ def test_publish_release(publish, repository):
     calls = publish("2026.12.0")
 
     assert "release create 2026.12.0" in calls
+    download = "https://github.com/owner/project/releases/download/2026.12.0"
+    assert f"curl -fsSL {download}/install.sh | bash" in calls
+    assert f"DownloadString('{download}/install.ps1'))\"" in calls
     assert f"--target {run(['git', 'rev-parse', 'HEAD'], repository)}" in calls
     assert "--notes-start-tag 2026.11.0" in calls
     assert "--prerelease" not in calls
