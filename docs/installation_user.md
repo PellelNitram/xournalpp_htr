@@ -1,5 +1,11 @@
 # Installation
 
+Or paste this into your coding agent:
+
+```text
+Install Xournal++ HTR on this computer, following https://lellep.xyz/xournalpp_htr/installation_user/ and verify it with its doctor command.
+```
+
 ## Install on Linux
 
 ```bash
