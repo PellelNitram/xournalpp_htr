@@ -32,6 +32,12 @@ powershell -ExecutionPolicy ByPass -c "iex ((New-Object Net.WebClient).DownloadS
 Then restart Xournal++ and press `Ctrl+F1` on a saved note. Requirements, update
 and uninstall: [installation](https://lellep.xyz/xournalpp_htr/installation_user/).
 
+Or paste this into your coding agent:
+
+```text
+Install Xournal++ HTR on this computer, following https://lellep.xyz/xournalpp_htr/installation_user/ and verify it with its doctor command.
+```
+
 ## Xournal++ HTR in 90 seconds
 
 <div align="center">

@@ -9,6 +9,8 @@ strict: true
 
 theme:
   name: material
+  features:
+    - content.code.copy
 
 plugins:
   - search # necessary for search to work
